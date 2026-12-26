@@ -1,0 +1,119 @@
+// The real pages, used by somebody with a wallet for BNB Chain and NoirWallet: a nest, a payday, an egg, and a payment out
+// of the savings. BNB Chain is a copy, the offers are the real 1Click's, and nothing is ever paid to it. NoirWallet is a
+// stand-in that says yes and writes down what it was asked for.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import { formatEther, numberToHex, parseEther } from "viem";
+import { nestsAbi, readNest, tokenAbi, USDT } from "../../js/nest.js";
+import { openSite } from "./browser.mjs";
+import { setStage, ZEC } from "./stage.mjs";
+
+const stage = await setStage({ port: 8581 }), { client, network, person, mined, log } = stage;
+execFileSync(process.execPath, [new URL("../../web/build.mjs", import.meta.url).pathname], { env: { ...process.env, NETWORKS: stage.networkFile }, stdio: "inherit" });
+const { page, errors, url, close } = await openSite(8591);
+const shot = async (name) => process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true });
+const press = (name, nth = 0) => page.getByRole("button", { name, exact: true }).nth(nth).click();
+const see = (text) => page.getByText(text).first().waitFor();
+const balance = async (address) => formatEther(await client.readContract({ address: USDT, abi: tokenAbi, functionName: "balanceOf", args: [address] }));
+
+const { other } = JSON.parse(fs.readFileSync(new URL("../fixtures/quotes.json", import.meta.url)));
+const owner = await person("owner", { bnb: "0.05" }), payer = await person("payer", { usdt: "1000" }), stranger = await person("stranger", { bnb: "0.05" }), asked = [];
+let current = owner, shielded = ZEC;
+await page.exposeFunction("askWallet", async (method, params = []) => {
+  if (method === "eth_requestAccounts" || method === "eth_accounts") return [current.address];
+  if (method === "eth_chainId") return numberToHex(56);
+  if (method === "eth_sendTransaction") return current.wallet.sendTransaction({ to: params[0].to, data: params[0].data });
+  return client.request({ method, params });
+});
+await page.exposeFunction("askNoir", async (method, params = []) => {
+  asked.push([method, params]);
+  if (method === "zcash_requestAccounts") return { transparent: "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs", shielded };
+  if (method === "zcash_getBalance") return { transparent: "0", shielded: "1.25", spendable: "1.25" };
+  if (method === "zcash_sendTransaction") return "ab".repeat(32);
+});
+await page.addInitScript(() => {
+  window.ethereum = { request: ({ method, params }) => window.askWallet(method, params), on() {} };
+  window.noirwallet = { isNoirWallet: true, version: "0", zcash: { request: ({ method, params }) => window.askNoir(method, params), on() {} } };
+});
+
+// A nest, from three answers.
+await page.goto(`${url}#/make`);
+await page.getByLabel("Your shielded Zcash address").fill("t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs");
+await see("This is a transparent address");
+await press("Use my wallet");
+await page.getByLabel("Put aside").fill("20");
+await press("Use my wallet", 1);
+const nest = await page.locator("#address").textContent();
+assert.equal(nest, await client.readContract({ address: network.nests, abi: nestsAbi, functionName: "addressOf", args: [owner.address, 2000, ZEC] }));
+await press("Make it now");
+await see("It is there.");
+await shot("make");
+log("a nest:", nest);
+
+// Pay arrives.
+await mined(await payer.wallet.writeContract({ address: USDT, abi: tokenAbi, functionName: "transfer", args: [nest, parseEther("100")] }));
+await page.getByRole("link", { name: "Look at your nest" }).click();
+await see("100 USDT arrived and waits to be split.");
+await press("Split it");
+await see("The egg holds 20 USDT, and can hatch now.");
+assert.equal(await balance(owner.address), "80");
+
+// Somebody else cannot act as the owner. The owner can.
+current = stranger;
+await press("I am the owner");
+await see("This is not the owner's wallet.");
+current = owner;
+await press("I am the owner");
+await page.getByLabel("How much of the egg, in USDT").fill("5");
+await press("Take it out");
+await see("The egg holds 15 USDT");
+assert.equal(await balance(owner.address), "85");
+await press("I am the owner");
+await press("Hatch it now");
+await see(/15 USDT became 0\.0\d+ ZEC/);
+await press("Ask 1Click");
+await see("waiting for the USDT"); // on the real chain nobody paid
+const { hatches: [{ deposit }] } = await readNest(client, nest);
+assert.equal(await balance(deposit), "15");
+await shot("nest");
+await press("I am the owner");
+await page.getByLabel("Put aside, in percent").fill("12.5");
+await press("Change them");
+await see("12.5%");
+assert.equal((await readNest(client, nest)).share, 1250);
+log("the owner took 5 USDT out, hatched 15, and changed the share");
+
+// And back: a payment out of the savings.
+await page.goto(`${url}#/spend`);
+await page.getByLabel("Whom to pay").fill(stranger.address);
+await page.getByLabel("How much they get").fill("20");
+await press("Use NoirWallet");
+await see("You have 1.2500 ZEC there.");
+await press("Ask for an offer");
+await see("A nest pays to this address"); // the page does not let its visitor give themselves away
+shielded = other; // a new address, made in the wallet
+await press("Use NoirWallet");
+await page.waitForFunction((address) => document.querySelector("textarea[name=back]").value === address, other);
+await press("Ask for an offer");
+await see(/0\.0\d+ ZEC for 20 USDT/);
+await see("Waiting for your ZEC.");
+await shot("spend");
+await page.getByRole("button", { name: /^Pay 0\.0\d+ ZEC$/ }).click();
+await see("Sent:");
+const [, [{ to, amount, fundingSource }]] = asked.find(([method]) => method === "zcash_sendTransaction");
+assert.match(to, /^t1/);
+assert.ok(Number(amount) > 0.015 && Number(amount) < 0.06, amount);
+assert.equal(fundingSource, "shielded");
+log(`NoirWallet was asked to send ${amount} ZEC to ${to}`);
+await press("Ask for an offer");
+await see("You gave this address with an earlier payment");
+
+await page.goto(`${url}#/nest`);
+await see("puts 20% aside");
+await page.goto(`${url}#/nest/${payer.address}`);
+await see("There is no nest at this address yet.");
+assert.deepEqual(errors, []);
+await close();
+log("the site works, from an empty form to a payment out of the savings");
+process.exit(0);

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nestegg">
+  <defs><linearGradient id="e" x1="0.2" y1="0" x2="0.8" y2="1"><stop stop-color="#a6dcda"/><stop offset="1" stop-color="#3f97a3"/></linearGradient></defs>
+  <path d="M32 3C43 3 50 21 50 32c0 12-8 20-18 20S14 44 14 32C14 21 21 3 32 3z" fill="url(#e)"/>
+  <g fill="#6b4a35"><circle cx="24" cy="19" r="1.5"/><circle cx="43" cy="24" r="1.9"/><circle cx="19.500" cy="31" r="1.700"/><circle cx="45" cy="34" r="1.300"/><circle cx="34" cy="8.500" r="1.200"/></g>
+  <path d="M25.500 15.500h13.500L26 32.500h13.500" fill="none" stroke="#fff4c9" stroke-width="4.600" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M3 34c5 5.500 16 8.500 29 8.500S56 39.500 61 34c.5 15-11 27-29 27S2.500 49 3 34z" fill="#9a6a3f"/>
+  <g fill="none" stroke-linecap="round" stroke-width="2.300"><path d="M4 37c7 6 17 8.500 28 8.500S53 43 60 37" stroke="#d6ae77"/><path d="M6 44c8 5.500 16 7.500 26 7.500S50 49.500 58 44" stroke="#6b4527"/><path d="M11 51c7 4 13 5.500 21 5.500S46 55 53 51" stroke="#c49a64"/><path d="M1.500 32.500l7 6M62.500 32.500l-7 6" stroke="#b98a55"/></g>
+</svg>

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nestegg: savings nobody can count</title>
+<meta name="description" content="Get paid in USDT on BNB Chain, as always. A part of every pay is put aside as ZEC, in your own shielded wallet, by itself.">
+<meta property="og:title" content="Nestegg: savings nobody can count">
+<meta property="og:description" content="Get paid on BNB Chain. A part of every pay turns into shielded ZEC, by itself.">
+<meta property="og:image" content="https://sontrh.github.io/nestegg/art/card.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fdf8ee">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/goudy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#/"><img src="logo.svg" alt="" width="44" height="44">Nestegg</a>
+  <nav>
+    <a href="#/practice">Practice</a>
+    <a href="#/make">Make a nest</a>
+    <a href="#/nest">Your nests</a>
+    <a href="#/spend">Spend</a>
+    <a href="https://github.com/sontrh/nestegg">Code</a>
+  </nav>
+  <button id="wallet" type="button" class="quiet">Connect wallet</button>
+</header>
+
+<main>
+  <div data-view id="home">
+    <div class="hero">
+      <div>
+        <h1>Savings nobody can&nbsp;count</h1>
+        <p class="lead">Get paid in USDT on BNB Chain, as always. A part of every pay is put aside as ZEC, in your own shielded wallet. By itself, and without anybody holding your money.</p>
+        <p class="row"><a class="button main" href="#/practice">Practice, without money</a><a class="button" href="#/make">Make your nest</a></p>
+        <p class="small">The practice runs the real contracts in this page, with live offers. It needs no wallet.</p>
+      </div>
+      <img src="art/card.webp" width="1200" height="630" alt="A nest with three blue eggs on a branch. A golden bird flies from it to a forest in the mist.">
+    </div>
+
+    <section class="panel">
+      <h2>Whoever pays you can see what you have</h2>
+      <div class="columns">
+        <p>On BNB Chain your pay goes to an address, and the address shows everything: what you earn, what you have saved, what you spend it on. Your client can look. So can the client you are bargaining with next week.</p>
+        <p>You could move some of it into Zcash's shielded pool every payday, by hand, with an exchange in between. That is a chore, and chores get skipped. A nest does it every time.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>How it goes</h2>
+      <ol class="story">
+        <li><img src="art/coin.webp" alt="" loading="lazy"><p><b>Pay arrives.</b> You give your nest's address to whoever pays you. For them nothing changes.</p></li>
+        <li><img src="art/house.webp" alt="" loading="lazy"><p><b>Most of it goes home.</b> Your part is in your own wallet at once. The rest, say a tenth, stays in the nest.</p></li>
+        <li><img src="art/egg.webp" alt="" loading="lazy"><p><b>The egg hatches.</b> Anybody can bring the nest an offer to swap it into ZEC. It takes only one that is signed, goes to your Zcash address, and has a good price.</p></li>
+        <li><img src="art/forest.webp" alt="" loading="lazy"><p><b>Into the mist.</b> The ZEC lands in your shielded wallet. From there on nobody sees how much you have, or what you do with it.</p></li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2>Who can see what</h2>
+      <table>
+        <thead><tr><th></th><th>Sees</th><th>Cannot tell</th></tr></thead>
+        <tbody>
+          <tr><th>Whoever pays you, and everybody else</th><td>the nest, what arrives, the part you put aside, the Zcash address it goes to, and how much ZEC lands there each time</td><td>what you have by now, what you spend, and on whom</td></tr>
+          <tr><th>1Click, the swap service</th><td>the same, and the internet address of whoever asks it for an offer. For a nest that is a helper, not you</td><td>the same</td></tr>
+          <tr><th>Whoever has your viewing key</th><td>everything</td><td>nothing. Give it to nobody but, say, your accountant</td></tr>
+        </tbody>
+      </table>
+      <p class="small">So this hides your savings, not your income. Use a Zcash address that you use for nothing else: everybody can see that the nest pays to it. The bridge into Zcash pays in a way that lets anybody read the address and the amount. Whatever happens after that is hidden.</p>
+    </section>
+
+    <section>
+      <h2>When something goes wrong</h2>
+      <dl class="cases">
+        <div><dt>Somebody brings a bad offer</dt><dd>The nest refuses it. It has to be signed by 1Click for your Zcash address, at 97% of the market or better.</dd></div>
+        <div><dt>The swap fails</dt><dd>1Click sends the USDT back to your own wallet.</dd></div>
+        <div><dt>Nobody looks after your nest</dt><dd>Hatch the egg yourself, or take the USDT out. Both work at any time.</dd></div>
+        <div><dt>1Click is gone, or changes its key</dt><dd>Your eggs stay in the nest. You can take them out, or have the nest listen to somebody else.</dd></div>
+        <div><dt>1Click keeps the money</dt><dd>You lose that one egg: for the two or three minutes of a swap it holds it. Strangers can hatch no more than 1,000 USDT a day.</dd></div>
+        <div><dt>This page is gone</dt><dd>The contracts need no page. Nobody owns them, and nobody can change them.</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <div data-view id="practice" hidden>
+    <h1>Practice</h1>
+    <p class="lead">A payday, a fox, and an egg that hatches. The contracts and the offers are real, the money is not.</p>
+    <div id="play"></div>
+  </div>
+
+  <div data-view id="make" hidden>
+    <h1>Make a nest</h1>
+    <p class="lead">Three things, and you have an address to give to whoever pays you.</p>
+    <div id="make-page"></div>
+  </div>
+
+  <div data-view id="nest" hidden>
+    <h1>Your nests</h1>
+    <div id="nest-page"></div>
+  </div>
+
+  <div data-view id="spend" hidden>
+    <h1>Spend from your savings</h1>
+    <p class="lead">Pay somebody on BNB Chain with your shielded ZEC. They get USDT, and no way to look into your wallet.</p>
+    <div id="spend-page"></div>
+  </div>
+</main>
+
+<footer>
+  <p>Nestegg has not been audited: start small. An entry for the <a href="https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon">BNB Privacy Hackathon</a>. Not a part of Zcash, NoirWallet or NEAR. <a href="https://github.com/sontrh/nestegg">Source code</a>, MIT.</p>
+</footer>
+<div id="toast" role="status"></div>
+</body>
+</html>

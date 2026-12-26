@@ -1,0 +1,35 @@
+{
+  "name": "nestegg",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node web/build.mjs",
+    "test": "node --test \"test/js/*.test.mjs\"",
+    "e2e": "node test/e2e/keeper.mjs && node test/e2e/practice.mjs && node test/e2e/site.mjs",
+    "fixtures": "node test/fixtures/signatures.mjs && node test/fixtures/quotes.mjs"
+  },
+  "dependencies": {
+    "@ethereumjs/common": "^10.2.0",
+    "@ethereumjs/evm": "^10.2.0",
+    "@ethereumjs/util": "^10.2.0",
+    "@noble/hashes": "^2.5.1",
+    "@rhea-finance/zcash-wallet-adapter": "0.2.14",
+    "@scure/base": "^2.5.1",
+    "esbuild": "^0.28.2",
+    "qr": "^0.7.2",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58"
+  },
+  "overrides": {
+    "@rhea-finance/crosschain-sdk": "file:web/unused",
+    "@walletconnect/sign-client": "file:web/unused",
+    "qrcode": "file:web/unused",
+    "react": "file:web/unused"
+  }
+}
