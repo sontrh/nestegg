@@ -10,6 +10,10 @@
   <a href="https://github.com/sontrh/nestegg/actions/workflows/ci.yml"><img src="https://github.com/sontrh/nestegg/actions/workflows/ci.yml/badge.svg" alt="ci"></a>
 </p>
 
+<p align="center">
+  <img src="docs/story.jpg" alt="How it works, in four pictures. 1: Pay arrives on BNB Chain, as always. 2: Most of it goes home, a part stays: the egg. 3: It hatches into ZEC, in your shielded wallet. 4: From there on nobody can count your savings." width="860">
+</p>
+
 Nestegg gives you an address for your pay. Whoever pays you sends USDT there, and for them nothing changes. Most of it goes on to your own wallet at once. The rest, say a tenth, is swapped into native ZEC and lands in your own shielded Zcash wallet. Nobody keeps it for you, and from there on nobody can count it.
 
 **[Practice in your browser](https://sontrh.github.io/nestegg/#/practice)**: the real contracts, with live offers. No wallet and no money needed. It takes two minutes, and there is a fox.
