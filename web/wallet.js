@@ -45,21 +45,9 @@ fromLastTime((wallet) => {
 export async function connectWallet() {
   if (!account && several() || !provider) use(await pickWallet());
   if (!provider) throw new Error("No BNB Chain wallet found in this browser. On a phone, open this page inside your wallet's app. The practice needs none.");
+  if (!account && provider.networkFirst) await comeOver();
   changed(await ask("eth_requestAccounts"));
-  const wanted = numberToHex(chainId);
-  if (await ask("eth_chainId") !== wanted) {
-    try {
-      await ask("wallet_switchEthereumChain", [{ chainId: wanted }]);
-    } catch (error) {
-      if (error.code === 4001) throw error;
-      // The words of the public list at chainid.network. About any others, wallets warn their owner.
-      const [chainName, symbol] = testnet ? ["BNB Smart Chain Testnet", "tBNB"] : ["BNB Smart Chain Mainnet", "BNB"];
-      await ask("wallet_addEthereumChain", [{
-        chainId: wanted, chainName, nativeCurrency: { name: symbol, symbol, decimals: 18 },
-        rpcUrls: [network.rpc[0]], blockExplorerUrls: [network.explorer],
-      }]).catch(letGo);
-    }
-  }
+  await comeOver();
   return account;
 }
 /** Not every wallet has more than one account. */
@@ -77,6 +65,23 @@ export async function chooseWallet() {
     throw error;
   }
   return account;
+}
+
+/** Asks the wallet to come over to our network, if it is on another. */
+async function comeOver() {
+  const wanted = numberToHex(chainId);
+  if (await ask("eth_chainId") === wanted) return;
+  try {
+    await ask("wallet_switchEthereumChain", [{ chainId: wanted }]);
+  } catch (error) {
+    if (error.code === 4001) throw error;
+    // The words of the public list at chainid.network. About any others, wallets warn their owner.
+    const [chainName, symbol] = testnet ? ["BNB Smart Chain Testnet", "tBNB"] : ["BNB Smart Chain Mainnet", "BNB"];
+    await ask("wallet_addEthereumChain", [{
+      chainId: wanted, chainName, nativeCurrency: { name: symbol, symbol, decimals: 18 },
+      rpcUrls: [network.rpc[0]], blockExplorerUrls: [network.explorer],
+    }]).catch(letGo);
+  }
 }
 
 /** Without this, a wallet that is out of gas says so in words that nobody understands. */

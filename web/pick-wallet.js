@@ -1,16 +1,32 @@
 // Which of the wallets in this browser the page talks to. Somebody may have several, and each of them wants to be
 // window.ethereum. So wallets also announce themselves by name (EIP-6963), and their owner picks one.
+import { toast } from "./ui.js";
+
 const KEY = "wallet", announced = new Map();
-let greet = () => {};
+let greet = () => {}, alone;
+
+/** MetaMask, since 13.55, loses the account on a network that a page adds while it is connected. It goes on naming the
+ *  account, and refuses everything with it (its issue 47773). Asking for the account once more puts that right. */
+const mended = (id, provider) => ({
+  /** So with MetaMask, the network had better come first, and the account after it. */
+  networkFirst: id === "io.metamask",
+  on: (...what) => provider.on?.(...what),
+  request: (question) => provider.request(question).catch(async (error) => {
+    if (error.code !== 4100 || !["personal_sign", "eth_sendTransaction"].includes(question.method)) throw error;
+    toast("Your wallet asks once more whether this page may use it here. Say yes, and it goes on.");
+    await provider.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] }).catch((second) => { throw second.code === 4001 ? second : error; });
+    return provider.request(question);
+  }),
+});
 
 window.addEventListener("eip6963:announceProvider", ({ detail: { info, provider } }) => {
-  announced.set(info.rdns, { id: info.rdns, name: info.name, icon: info.icon, provider });
+  if (!announced.has(info.rdns)) announced.set(info.rdns, { id: info.rdns, name: info.name, icon: info.icon, provider: mended(info.rdns, provider) });
   greet();
 });
 window.dispatchEvent(new Event("eip6963:requestProvider"));
 
 /** One that does not announce itself counts if it is alone, as inside a wallet's app on a phone. */
-const wallets = () => (announced.size ? [...announced.values()] : window.ethereum ? [{ id: "ethereum", provider: window.ethereum }] : []);
+const wallets = () => (announced.size ? [...announced.values()] : window.ethereum ? [alone ??= { id: "ethereum", provider: mended("ethereum", window.ethereum) }] : []);
 export const several = () => wallets().length > 1;
 
 /** Hands over the wallet that was picked on an earlier visit, as soon as it is there. */

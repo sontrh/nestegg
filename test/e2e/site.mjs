@@ -48,8 +48,10 @@ await press("Use my wallet", 1);
 await wallet.pickWrong(() => press("Use my wallet", 1));
 const nest = await page.locator("#address").textContent();
 assert.equal(nest, await client.readContract({ address: network.nests, abi: nestsAbi, functionName: "addressOf", args: [owner.address, 2000, ZEC] }));
+wallet.forgets();
 await press("Make it now");
 await see("It is there.");
+assert.equal(wallet.asked.filter((method) => method === "wallet_requestPermissions").length, 1, "asked for the account once more, and only after the wallet had lost it");
 await shot("make");
 log("a nest:", nest);
 

@@ -11,31 +11,35 @@ import { numberToHex } from "viem";
  * @param options.sign    if the wallet has a way of its own to sign: (account, message) => signature
  * @returns the wallet. `using` is the account in use, `no` the transactions that its owner refuses, counted from 1. `asked`
  *          is what it was asked for, and `sent` what it sent. `pick` answers the page's question which wallet to take, and
- *          `pickWrong` takes the other one first: `again` is the click that the page needs after that.
+ *          `pickWrong` takes the other one first: `again` is the click that the page needs after that. `forgets` puts it
+ *          where a page leaves MetaMask that adds a network while it is connected: it names the account, and refuses to
+ *          use it there (MetaMask's issue 47773).
  */
 export async function giveWallet(page, people, { chainId, client, sign = (account, raw) => account.signMessage({ message: { raw } }) }) {
   const wallet = { using: 0, no: new Set(), asked: [], sent: [], chain: 1, added: undefined };
-  let shown = [], count = 0;
+  let shown = [], usable = new Set(), count = 0;
   const fail = (code, message) => { throw Object.assign(new Error(message), { code }); };
   const visible = () => shown.map((i) => people[i].account.address.toLowerCase());
-  const who = (from) => people[shown[visible().indexOf(from.toLowerCase())]] ?? fail(4100, "The requested account has not been authorized by the user.");
+  const grant = () => { shown = [wallet.using]; usable = new Set([1, wallet.chain]); };
+  const who = (from) => (usable.has(wallet.chain) && people[shown[visible().indexOf(from.toLowerCase())]]) || fail(4100, "The requested account and/or method has not been authorized by the user.");
+  wallet.forgets = () => usable.delete(chainId);
 
   async function answer(method, params) {
     wallet.asked.push(method);
     switch (method) {
       case "eth_accounts": return visible();
-      case "eth_requestAccounts": if (!shown.length) shown = [wallet.using]; return visible();
-      case "wallet_requestPermissions": shown = [wallet.using]; return [];
+      case "eth_requestAccounts": if (!shown.length) grant(); return visible();
+      case "wallet_requestPermissions": grant(); return [];
       case "eth_chainId": return numberToHex(wallet.chain);
       case "wallet_switchEthereumChain": if (!wallet.added) fail(4902, "Unrecognized chain ID. Try adding the chain using wallet_addEthereumChain first."); // falls through
       case "wallet_addEthereumChain": wallet.added ??= params[0]; wallet.chain = Number(params[0].chainId); return null;
       case "personal_sign": return sign(who(params[1]).account, params[0]);
       case "eth_sendTransaction": {
-        const [{ from, to, data, value, gas, gasPrice }] = params;
+        const [{ from, to, data, value, gas, gasPrice }] = params, sender = who(from);
         if (wallet.chain !== chainId) fail(-32602, `The wallet is on network ${wallet.chain}.`);
         if (wallet.no.has(++count)) fail(4001, "MetaMask Tx Signature: User denied transaction signature.");
         wallet.sent.push({ from, to, data });
-        return who(from).wallet.sendTransaction({ to, data, value: value && BigInt(value), gas: gas && BigInt(gas), gasPrice: gasPrice && BigInt(gasPrice) });
+        return sender.wallet.sendTransaction({ to, data, value: value && BigInt(value), gas: gas && BigInt(gas), gasPrice: gasPrice && BigInt(gasPrice) });
       }
       default: return client.request({ method, params });
     }
@@ -75,8 +79,8 @@ export async function giveWallet(page, people, { chainId, client, sign = (accoun
       },
       on() {},
     };
-    const announce = () => [["Lonely Wallet", lonely], ["Test Wallet", ours]].forEach(([name, provider], i) => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
-      detail: Object.freeze({ info: { uuid: `${i}`, name, rdns: `test.${i}`, icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><circle cx='.5' cy='.5' r='.5' fill='gray'/></svg>" }, provider }),
+    const announce = () => [["Lonely Wallet", lonely, "test.lonely"], ["Test Wallet", ours, "io.metamask"]].forEach(([name, provider, rdns], i) => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
+      detail: Object.freeze({ info: { uuid: `${i}`, name, rdns, icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><circle cx='.5' cy='.5' r='.5' fill='gray'/></svg>" }, provider }),
     })));
     window.addEventListener("eip6963:requestProvider", announce);
     announce();
