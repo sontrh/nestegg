@@ -32,8 +32,14 @@ await page.addInitScript(() => {
   window.noirwallet = { isNoirWallet: true, version: "0", zcash: { request: ({ method, params }) => window.askNoir(method, params), on() {} } };
 });
 
+// The site is updated while somebody has it open, and the part that they go to next has another name by then.
+await page.goto(url);
+await page.route("**/code/**", (route) => route.abort(), { times: 1 });
+await page.getByRole("navigation").getByRole("link", { name: "Make a nest" }).click();
+await page.getByLabel("Your shielded Zcash address").waitFor();
+errors.length = 0;
+
 // A nest, from three answers.
-await page.goto(`${url}#/make`);
 await page.getByLabel("Your shielded Zcash address").fill("t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs");
 await see("This is a transparent address");
 await press("Use my wallet");
