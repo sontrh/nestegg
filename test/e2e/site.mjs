@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { formatEther, parseEther } from "viem";
-import { nestsAbi, readNest, tokenAbi, USDT } from "../../js/nest.js";
+import { nestAbi, nestsAbi, readNest, tokenAbi, USDT } from "../../js/nest.js";
 import { openSite } from "./browser.mjs";
 import { setStage, ZEC } from "./stage.mjs";
 import { giveWallet } from "./wallet.mjs";
@@ -64,12 +64,19 @@ await see("The egg holds 20 USDT, and can hatch now.");
 assert.equal(await balance(owner.address), "80");
 
 // Somebody else cannot act as the owner. The owner can.
+await change(0);
+await see("It is still");
 await change(1);
 await press("I am the owner");
 await see("This is not the owner's wallet.");
 await change(0);
 await press("I am the owner");
-await page.getByLabel("How much of the egg, in USDT").fill("5");
+await mined(await owner.wallet.writeContract({ address: nest, abi: nestAbi, functionName: "take", args: [parseEther("3")] })); // the egg gets smaller while the form is open
+await page.getByLabel("How much of the egg, in USDT").fill("19");
+await press("Take it out");
+await see("The egg holds 17 USDT by now.");
+await press("I am the owner");
+await page.getByLabel("How much of the egg, in USDT").fill("2");
 await press("Take it out");
 await see("The egg holds 15 USDT");
 assert.equal(await balance(owner.address), "85");

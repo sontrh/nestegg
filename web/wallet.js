@@ -3,7 +3,7 @@ import { createWalletClient, custom, getAddress, numberToHex } from "viem";
 import { chains, connect } from "../js/nest.js";
 import { chainId, network, testnet } from "./network.js";
 import { fromLastTime, pickWallet, several } from "./pick-wallet.js";
-import { $, short } from "./ui.js";
+import { $, short, toast } from "./ui.js";
 
 export { network };
 export const client = connect(chainId);
@@ -53,9 +53,9 @@ export async function connectWallet() {
 /** Not every wallet has more than one account. */
 const oneAccount = (error) => { if (![4200, -32601, -32004].includes(error.code)) throw error; };
 /** Lets the visitor pick another account, or another wallet. A wallet shows a page only the accounts that were picked for
- *  it, so switching over in the wallet is not enough. */
+ *  it, so switching over in the wallet is not enough. MetaMask offers the same ones as before. */
 export async function chooseWallet() {
-  const before = provider;
+  const before = provider, was = account;
   if (several()) use(await pickWallet());
   try {
     if (provider === before) await ask("wallet_requestPermissions", [{ eth_accounts: {} }]).catch(oneAccount);
@@ -64,6 +64,7 @@ export async function chooseWallet() {
     use(before);
     throw error;
   }
+  if (account === was) toast(`It is still ${short(account)}. In your wallet's window, press the account to pick another.`);
   return account;
 }
 
