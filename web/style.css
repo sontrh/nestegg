@@ -110,7 +110,7 @@ h2 code { font-size: .82em; }
 .trouble:empty { display: none; }
 .eggs { list-style: none; padding: 0; margin: 0; }
 .eggs li { display: grid; grid-template-columns: 46px 1fr auto; gap: 6px 16px; align-items: center; border-top: 1.4px solid var(--line); padding: 10px 0; }
-.eggs img { height: 46px; }
+.eggs img { width: 46px; height: 46px; object-fit: contain; }
 .eggs p { margin: 0; }
 @media (max-width: 560px) { .eggs li > small { grid-column: 2; } .eggs li > small:empty { display: none; } }
 
