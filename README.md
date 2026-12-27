@@ -194,7 +194,7 @@ npm run e2e    # everything together
 
 - **The contracts**, 44 tests. Real offers of 1Click's, recorded once and never used, each field changed in turn. [Wycheproof](https://github.com/C2SP/wycheproof), a collection made to break signature checks, and a hundred signatures by OpenSSL. Three tests play payers, strangers and an owner at random, and check that every dollar is where it belongs, that strangers are never faster than they may be, and that an honest helper can always come through.
 - **The JavaScript**, 5 tests, with the test vectors of Zcash's own specification.
-- **End to end**, on a copy of BNB Chain with the real USDT contract and live offers: the helper from the first pay to the hatched egg, the practice, and the whole site from an empty form to a payment through a stand-in for NoirWallet.
+- **End to end**, on a copy of BNB Chain with the real USDT contract and live offers: the helper from the first pay to the hatched egg, the practice, and the whole site from an empty form to a payment through a stand-in for NoirWallet. The other wallet in it treats the page as MetaMask does.
 - **Do the tests notice?** The contracts were broken on purpose in 79 ways, one at a time: an unchecked signature, a price that falls too fast, a home that is ignored. At first nine went unnoticed, and each of them now has a test.
 
 ## Limits

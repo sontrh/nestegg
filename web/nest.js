@@ -22,7 +22,8 @@ export async function nestPage(root, address) {
   if (!isAddress(address)) return show(page, el("p.trouble", "This is not an address."));
   show(page, el("section.panel", busy("Looking…")));
   let timer;
-  const look = async () => { await draw(page, getAddress(address), look); clearTimeout(timer); timer = setTimeout(() => document.activeElement?.closest?.("form") || look(), 30_000); };
+  const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (page.querySelector("form")) later(); else look().catch(later); }, 30_000); }; // nobody wants a form to go away while they read it
+  const look = async () => { await draw(page, getAddress(address), look); later(); };
   await look();
   return () => clearTimeout(timer);
 }

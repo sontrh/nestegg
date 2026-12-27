@@ -4,10 +4,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
-import { formatEther, numberToHex, parseEther } from "viem";
+import { formatEther, parseEther } from "viem";
 import { nestsAbi, readNest, tokenAbi, USDT } from "../../js/nest.js";
 import { openSite } from "./browser.mjs";
 import { setStage, ZEC } from "./stage.mjs";
+import { giveWallet } from "./wallet.mjs";
 
 const stage = await setStage({ port: 8581 }), { client, network, person, mined, log } = stage;
 execFileSync(process.execPath, [new URL("../../web/build.mjs", import.meta.url).pathname], { env: { ...process.env, NETWORKS: stage.networkFile }, stdio: "inherit" });
@@ -19,13 +20,8 @@ const balance = async (address) => formatEther(await client.readContract({ addre
 
 const { other } = JSON.parse(fs.readFileSync(new URL("../fixtures/quotes.json", import.meta.url)));
 const owner = await person("owner", { bnb: "0.05" }), payer = await person("payer", { usdt: "1000" }), stranger = await person("stranger", { bnb: "0.05" }), asked = [];
-let current = owner, shielded = ZEC;
-await page.exposeFunction("askWallet", async (method, params = []) => {
-  if (method === "eth_requestAccounts" || method === "eth_accounts") return [current.address];
-  if (method === "eth_chainId") return numberToHex(56);
-  if (method === "eth_sendTransaction") return current.wallet.sendTransaction({ to: params[0].to, data: params[0].data, gas: BigInt(params[0].gas) });
-  return client.request({ method, params });
-});
+const wallet = await giveWallet(page, [owner, stranger], { chainId: 56, client }), change = async (using) => { wallet.using = using; await page.locator("#wallet").click(); };
+let shielded = ZEC;
 await page.exposeFunction("askNoir", async (method, params = []) => {
   asked.push([method, params]);
   if (method === "zcash_requestAccounts") return { transparent: "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs", shielded };
@@ -33,7 +29,6 @@ await page.exposeFunction("askNoir", async (method, params = []) => {
   if (method === "zcash_sendTransaction") return "ab".repeat(32);
 });
 await page.addInitScript(() => {
-  window.ethereum = { request: ({ method, params }) => window.askWallet(method, params), on() {} };
   window.noirwallet = { isNoirWallet: true, version: "0", zcash: { request: ({ method, params }) => window.askNoir(method, params), on() {} } };
 });
 
@@ -60,10 +55,10 @@ await see("The egg holds 20 USDT, and can hatch now.");
 assert.equal(await balance(owner.address), "80");
 
 // Somebody else cannot act as the owner. The owner can.
-current = stranger;
+await change(1);
 await press("I am the owner");
 await see("This is not the owner's wallet.");
-current = owner;
+await change(0);
 await press("I am the owner");
 await page.getByLabel("How much of the egg, in USDT").fill("5");
 await press("Take it out");
