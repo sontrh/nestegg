@@ -20,7 +20,7 @@ const balance = async (address) => formatEther(await client.readContract({ addre
 
 const { other } = JSON.parse(fs.readFileSync(new URL("../fixtures/quotes.json", import.meta.url)));
 const owner = await person("owner", { bnb: "0.05" }), payer = await person("payer", { usdt: "1000" }), stranger = await person("stranger", { bnb: "0.05" }), asked = [];
-const wallet = await giveWallet(page, [owner, stranger], { chainId: 56, client }), change = async (using) => { wallet.using = using; await page.locator("#wallet").click(); };
+const wallet = await giveWallet(page, [owner, stranger], { chainId: 56, client }), change = async (using) => { wallet.using = using; await page.locator("#wallet").click(); await wallet.pick(); };
 let shielded = ZEC;
 await page.exposeFunction("askNoir", async (method, params = []) => {
   asked.push([method, params]);
@@ -39,6 +39,7 @@ await see("This is a transparent address");
 await press("Use my wallet");
 await page.getByLabel("Put aside").fill("20");
 await press("Use my wallet", 1);
+await wallet.pickWrong(() => press("Use my wallet", 1));
 const nest = await page.locator("#address").textContent();
 assert.equal(nest, await client.readContract({ address: network.nests, abi: nestsAbi, functionName: "addressOf", args: [owner.address, 2000, ZEC] }));
 await press("Make it now");
@@ -105,7 +106,7 @@ await press("Ask for an offer");
 await see("You gave this address with an earlier payment");
 
 await page.goto(`${url}#/nest`);
-await see("puts 20% aside");
+await see("puts 12.5% aside"); // as its owner has changed it
 await page.goto(`${url}#/nest/${payer.address}`);
 await see("There is no nest at this address yet.");
 assert.deepEqual(errors, []);

@@ -34,7 +34,7 @@ $("#wallet").addEventListener("click", async () => {
 if (testnet || both) {
   $("#where").hidden = false;
   show($("#where"), testnet
-    ? ["This is BNB Testnet: the dollars are play money, and no ZEC arrives. For gas you need a little ", link("https://www.bnbchain.org/en/testnet-faucet", "test BNB"), ". ", both && el("a", { href: "./" }, "Go to BNB Chain")]
+    ? ["This is BNB Testnet: the dollars are play money, and no ZEC arrives. For gas you need a little ", link("https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/", "test BNB"), ". ", both && el("a", { href: "./" }, "Go to BNB Chain")]
     : ["This is BNB Chain, and the money is real. ", el("a", { href: "?testnet#/make" }, "Try it with play money first")]);
 }
 window.addEventListener("hashchange", route);

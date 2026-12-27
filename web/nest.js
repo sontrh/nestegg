@@ -14,16 +14,21 @@ export const remember = (nest, settings) => localStorage.setItem(KEY, JSON.strin
 export async function nestPage(root, address) {
   const input = el("input.code", { placeholder: "0x…", spellcheck: false, autocomplete: "off", value: address ?? "", "aria-label": "The address of a nest" }), page = el("div");
   const open = () => { location.hash = `#/nest/${input.value.trim()}`; };
-  const mine = Object.entries(known());
-  show(root, el(".stack", el("section.panel.form", el("label", "The address of a nest", input), el(".row", button("Look", open)),
-    mine.length ? el("ul.eggs", mine.map(([nest, { share }]) => el("li", el("img", { src: "art/egg.webp", alt: "" }), el("p", el("a", { href: `#/nest/${nest}` }, short(nest)), ` puts ${percent(share)} aside`), copy(nest))))
-      : el("p.small", "Nests that you make in this browser are listed here.")), page));
+  const list = el("div");
+  const listed = () => {
+    const mine = Object.entries(known());
+    show(list, mine.length
+      ? el("ul.eggs", mine.map(([nest, { share }]) => el("li", el("img", { src: "art/egg.webp", alt: "" }), el("p", el("a", { href: `#/nest/${nest}` }, short(nest)), ` puts ${percent(share)} aside`), copy(nest))))
+      : el("p.small", "Nests that you make in this browser are listed here."));
+  };
+  show(root, el(".stack", el("section.panel.form", el("label", "The address of a nest", input), el(".row", button("Look", open)), list), page));
+  listed();
   if (!address) return;
   if (!isAddress(address)) return show(page, el("p.trouble", "This is not an address."));
   show(page, el("section.panel", busy("Looking…")));
   let timer;
   const later = () => { clearTimeout(timer); timer = setTimeout(() => { if (page.querySelector("form")) later(); else look().catch(later); }, 30_000); }; // nobody wants a form to go away while they read it
-  const look = async () => { await draw(page, getAddress(address), look); later(); };
+  const look = async () => { await draw(page, getAddress(address), look); listed(); later(); };
   await look();
   return () => clearTimeout(timer);
 }
@@ -34,6 +39,7 @@ async function draw(page, address, again) {
   }
   const nest = await readNest(client, address);
   if (getAddress(nest.nests) !== getAddress(network.nests)) return show(page, el("section.panel", el("p.trouble", "This is a contract, but not one of our nests.")));
+  if (known()[address]) remember(address, { ...known()[address], share: nest.share }); // its owner may have changed it
   const now = Date.now() / 1000, ready = due(nest, now);
   const act = (text, go, kind) => button(text, async (node) => { await go(node); await again(); }, kind);
   const bring = async (amount) => {

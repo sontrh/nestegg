@@ -1,6 +1,7 @@
 // A wallet in the browser, for the tests. It treats a page the way MetaMask does. An account is shown only after somebody
 // agreed to that, in small letters, and the page is told when that changes. Another account that is chosen in the wallet
-// is nothing the page hears of. It starts on another network, and does not know ours.
+// is nothing the page hears of. It starts on another network, and does not know ours. Beside it, the browser has a second
+// wallet, which has taken window.ethereum and knows no network but its own.
 import { numberToHex } from "viem";
 
 /**
@@ -9,7 +10,8 @@ import { numberToHex } from "viem";
  * @param options.client  reads it
  * @param options.sign    if the wallet has a way of its own to sign: (account, message) => signature
  * @returns the wallet. `using` is the account in use, `no` the transactions that its owner refuses, counted from 1. `asked`
- *          is what it was asked for, and `sent` what it sent.
+ *          is what it was asked for, and `sent` what it sent. `pick` answers the page's question which wallet to take, and
+ *          `pickWrong` takes the other one first: `again` is the click that the page needs after that.
  */
 export async function giveWallet(page, people, { chainId, client, sign = (account, raw) => account.signMessage({ message: { raw } }) }) {
   const wallet = { using: 0, no: new Set(), asked: [], sent: [], chain: 1, added: undefined };
@@ -38,13 +40,21 @@ export async function giveWallet(page, people, { chainId, client, sign = (accoun
       default: return client.request({ method, params });
     }
   }
+  const answers = (name) => page.getByRole("dialog", { name: "Which wallet?" }).getByRole("button", { name });
+  wallet.pick = () => answers("Test Wallet").click();
+  wallet.pickWrong = async (again) => {
+    await answers("Lonely Wallet").click();
+    await page.getByText(/^This wallet does not come over to .+: It knows only Ethereum\.$/).waitFor();
+    await again();
+    await wallet.pick();
+  };
   await page.exposeFunction("askWallet", async (method, params = []) => {
     try { return { result: await answer(method, params) }; } catch (error) { return { error: { code: error.code, message: error.details ?? error.message } }; }
   });
   await page.addInitScript(() => {
     const listeners = new Set();
     let last = "";
-    window.ethereum = {
+    const ours = {
       async request({ method, params }) {
         const { error, result } = await window.askWallet(method, params);
         if (error) throw Object.assign(new Error(error.message), error);
@@ -56,6 +66,20 @@ export async function giveWallet(page, people, { chainId, client, sign = (accoun
       },
       on(event, listener) { if (event === "accountsChanged") listeners.add(listener); },
     };
+    const lonely = window.ethereum = {
+      async request({ method }) {
+        if (method === "eth_accounts") return [];
+        if (method === "eth_requestAccounts") return [`0x${"5a".repeat(20)}`];
+        if (method === "eth_chainId") return "0x1";
+        throw Object.assign(new Error("It knows only Ethereum."), { code: 4200 });
+      },
+      on() {},
+    };
+    const announce = () => [["Lonely Wallet", lonely], ["Test Wallet", ours]].forEach(([name, provider], i) => window.dispatchEvent(new CustomEvent("eip6963:announceProvider", {
+      detail: Object.freeze({ info: { uuid: `${i}`, name, rdns: `test.${i}`, icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><circle cx='.5' cy='.5' r='.5' fill='gray'/></svg>" }, provider }),
+    })));
+    window.addEventListener("eip6963:requestProvider", announce);
+    announce();
   });
   return wallet;
 }

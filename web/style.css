@@ -112,6 +112,7 @@ h2 code { font-size: .82em; }
 .eggs li { display: grid; grid-template-columns: 46px 1fr auto; gap: 6px 16px; align-items: center; border-top: 1.4px solid var(--line); padding: 10px 0; }
 .eggs img { height: 46px; }
 .eggs p { margin: 0; }
+@media (max-width: 560px) { .eggs li > small { grid-column: 2; } .eggs li > small:empty { display: none; } }
 
 .wait { display: inline-block; width: .8em; height: .95em; margin-right: .5em; vertical-align: -.1em; background: url(art/egg.webp) center / contain no-repeat; animation: rock 1s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes rock { 25% { rotate: -14deg; } 75% { rotate: 14deg; } }
@@ -136,3 +137,8 @@ h2 code { font-size: .82em; }
   .card { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* which of several wallets */
+.wallets { border: 1.4px solid var(--line); border-radius: 22px 18px 24px 16px; background: var(--page); color: var(--ink); box-shadow: 0 18px 50px -14px #3a2c2466; padding: 24px; width: min(340px, 88vw); }
+.wallets[open] { display: grid; gap: 12px; } .wallets::backdrop { background: #3a2c2466; }
+.wallets h2 { margin: 0 0 .2em; } .wallets button { display: flex; align-items: center; gap: 12px; text-align: left; } .wallets img { width: 28px; height: 28px; border-radius: 6px; }
