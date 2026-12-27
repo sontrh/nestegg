@@ -23,7 +23,7 @@ let current = owner, shielded = ZEC;
 await page.exposeFunction("askWallet", async (method, params = []) => {
   if (method === "eth_requestAccounts" || method === "eth_accounts") return [current.address];
   if (method === "eth_chainId") return numberToHex(56);
-  if (method === "eth_sendTransaction") return current.wallet.sendTransaction({ to: params[0].to, data: params[0].data });
+  if (method === "eth_sendTransaction") return current.wallet.sendTransaction({ to: params[0].to, data: params[0].data, gas: BigInt(params[0].gas) });
   return client.request({ method, params });
 });
 await page.exposeFunction("askNoir", async (method, params = []) => {
