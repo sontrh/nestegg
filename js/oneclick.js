@@ -12,12 +12,20 @@ const OFFER = parseAbiParameters([
   "struct Offer { uint256 amountIn; string amountInFormatted; string amountInUsd; uint256 amountOut; string amountOutFormatted; string amountOutUsd; string deadline; address depositAddress; uint256 minAmountOut; string refundFee; uint256 timeEstimate; string timeWhenInactive; string timestamp; string withdrawFee; bytes32 r; bytes32 s; }",
 ]);
 
-async function quote(body) {
-  const response = await fetch(`${API}/quote`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+async function quote(body, tries = 3) {
+  const response = await fetch(`${API}/quote`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+    .catch(() => { throw new Error("1Click does not answer. Try again in a minute."); });
   const answer = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(`1Click: ${answer.message ?? response.status}`);
-  return answer;
+  if (response.ok) return answer;
+  // Now and then 1Click stumbles over its own bridge. A moment later it works.
+  if (tries > 1 && (response.status >= 500 || /deposit address/i.test(answer.message))) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return quote(body, tries - 1);
+  }
+  throw new Error(`1Click: ${inDollars(answer.message ?? response.status)}`);
 }
+/** 1Click names the least amount in the smallest unit of USDT, and nobody can read that. */
+const inDollars = (message) => String(message).replace(/\d{16,}/g, (units) => `${Math.ceil(units / 1e16) / 100} USDT`);
 const [USDT_ON_BNB, NATIVE_ZEC] = [`nep141:bnb-${USDT.toLowerCase()}.omdep.near`, "nep141:zec.omft.near"];
 const SAME = { dry: false, slippageTolerance: 100, depositType: "ORIGIN_CHAIN", recipientType: "DESTINATION_CHAIN", refundType: "ORIGIN_CHAIN" };
 const until = (hours) => new Date(Date.now() + hours * 3600e3).toISOString();

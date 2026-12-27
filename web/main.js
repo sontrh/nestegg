@@ -1,5 +1,6 @@
 // Which part of the page to show. Each part loads its code when it is first needed.
-import { $, reason, toast } from "./ui.js";
+import { both, testnet } from "./network.js";
+import { $, el, link, reason, show, toast } from "./ui.js";
 
 const views = [...document.querySelectorAll("[data-view]")];
 let leave;
@@ -29,5 +30,11 @@ $("#wallet").addEventListener("click", async () => {
     toast(reason(error));
   }
 });
+if (testnet || both) {
+  $("#where").hidden = false;
+  show($("#where"), testnet
+    ? ["This is BNB Testnet: the dollars are play money, and no ZEC arrives. For gas you need a little ", link("https://www.bnbchain.org/en/testnet-faucet", "test BNB"), ". ", both && el("a", { href: "./" }, "Go to BNB Chain")]
+    : ["This is BNB Chain, and the money is real. ", el("a", { href: "?testnet#/make" }, "Try it with play money first")]);
+}
 window.addEventListener("hashchange", route);
 route();

@@ -1,9 +1,26 @@
 {
   "56": {
     "name": "BNB Chain",
-    "rpc": ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org", "https://bsc-dataseed1.defibit.io"],
+    "rpc": [
+      "https://bsc-rpc.publicnode.com",
+      "https://bsc-dataseed.bnbchain.org",
+      "https://bsc-dataseed1.defibit.io"
+    ],
     "explorer": "https://bscscan.com",
+    "usdt": "0x55d398326f99059fF775485246999027B3197955",
     "nests": "",
     "reader": ""
+  },
+  "97": {
+    "name": "BNB Testnet",
+    "rpc": [
+      "https://bsc-testnet-rpc.publicnode.com",
+      "https://bsc-testnet.drpc.org",
+      "https://data-seed-prebsc-1-s1.bnbchain.org:8545"
+    ],
+    "explorer": "https://testnet.bscscan.com",
+    "usdt": "0x5a001c120277be0bd742f5eacacee3d85b18339d",
+    "nests": "0x16e4523075a458cb8bb5460604d1e5827638a4ef",
+    "reader": "0x49e2771d2d0ca3817fe3135b4cbfdc17a13896a5"
   }
 }

@@ -2,6 +2,7 @@
 pragma solidity ^0.8.28;
 
 import {Clones} from "@openzeppelin/contracts/proxy/Clones.sol";
+import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {IReader} from "./IReader.sol";
 import {INests, Nest} from "./Nest.sol";
 
@@ -12,7 +13,7 @@ contract Nests is INests {
     /// @notice Who reads offers for new nests. The owner of a nest can choose another reader for it.
     IReader public immutable reader;
 
-    address private immutable _model = address(new Nest());
+    address private immutable _model;
     address[] private _all;
     mapping(address => bool) public isNest;
     /// @notice Which nest has paid to an address of the swap service. Such an address is good for one swap only, and two
@@ -25,8 +26,9 @@ contract Nests is INests {
     error NoNest();
     error UsedOffer();
 
-    constructor(IReader reader_) {
+    constructor(IReader reader_, IERC20 usdt) {
         reader = reader_;
+        _model = address(new Nest(usdt));
     }
 
     function addressOf(address owner, uint16 share, string calldata zec) public view returns (address) {

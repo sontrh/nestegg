@@ -140,6 +140,7 @@ On BNB Chain, making a nest costs up to 475,000 gas, splitting about 60,000 and 
 ## Try it
 
 - **[Practice](https://sontrh.github.io/nestegg/#/practice)**. The page runs the contracts of `src/` in an EVM of its own, and asks 1Click for real offers while you play. A fox tries six ways to get at your egg: with offers for its own address, with a hidden fee, with numbers painted over. The money is play money, and 1Click never gets any.
+- **[On BNB Testnet](https://sontrh.github.io/nestegg/?testnet#/make)**, with a wallet and a little test BNB. The same contracts and the same site, play dollars that the page gives you, and real offers of 1Click's. 1Click itself does not know the test network, so no ZEC arrives: the story ends when the egg leaves the nest.
 - **[Make a nest](https://sontrh.github.io/nestegg/#/make)** on BNB Chain. This is real money: start small.
 
 To run all of it on your own machine:
@@ -154,7 +155,7 @@ npm run e2e                              # on a copy of BNB Chain, with live off
 ### Look after nests
 
 ```sh
-KEY_FILE=~/keeper.key node bot/keep.mjs
+KEY_FILE=~/keeper.key node bot/keep.mjs             # --testnet for the nests over there
 ```
 
 It needs a little BNB for gas and holds nobody's money. The falling price leaves room for a small fee of your own in the offers you bring, if you want to live on it: whoever asks for less gets there first.
@@ -216,9 +217,11 @@ Nestegg was made for this hackathon, in December 2026.
 
 ## Deployment
 
-| | BNB Chain |
-|---|---|
-| `OneClick`, `Nests` | not deployed yet |
+| | BNB Chain | BNB Testnet |
+|---|---|---|
+| `Nests` | not deployed yet | [`0x16e4…a4ef`](https://testnet.bscscan.com/address/0x16e4523075a458cb8bb5460604d1e5827638a4ef) |
+| `OneClick` | not deployed yet | [`0x49e2…96a5`](https://testnet.bscscan.com/address/0x49e2771d2d0ca3817fe3135b4cbfdc17a13896a5) |
+| USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0x5a001c120277be0bd742f5eacacee3d85b18339d) |
 
 ## Layout
 

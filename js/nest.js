@@ -1,6 +1,6 @@
 // Reading nests, for the site and for those who look after them. Only views: free nodes do not keep old logs.
 import { concatHex, createPublicClient, encodeAbiParameters, fallback, getContractAddress, http, keccak256, parseAbi } from "viem";
-import { bsc } from "viem/chains";
+import { bsc, bscTestnet } from "viem/chains";
 import { ask, encode, USDT } from "./oneclick.js";
 import networks from "./networks.json" with { type: "json" };
 
@@ -49,11 +49,13 @@ export const readerAbi = parseAbi([
 export const tokenAbi = parseAbi([
   "function balanceOf(address) view returns (uint256)",
   "function transfer(address to, uint256 amount) returns (bool)",
+  "function mint(address to, uint256 amount)", // the test network's play money
 ]);
 
+export const chains = { 56: bsc, 97: bscTestnet };
 export function connect(chainId = 56, url) {
   const transport = url ? http(url, { timeout: 60_000 }) : fallback(networks[chainId].rpc.map((each) => http(each, { timeout: 12_000 })));
-  return createPublicClient({ chain: bsc, transport, batch: { multicall: true }, pollingInterval: 1_000 });
+  return createPublicClient({ chain: chains[chainId], transport, batch: { multicall: true }, pollingInterval: 1_000 });
 }
 
 /** The address of a nest, worked out here: whoever pays there should not have to believe the node that this page asks. */
@@ -65,11 +67,11 @@ export function nestAddress(nests, owner, share, zec) {
 }
 
 /** One nest, as it is now. `waiting` is the USDT that has arrived and is not split yet. */
-export async function readNest(client, address) {
+export async function readNest(client, address, usdt = networks[client.chain.id].usdt) {
   const read = (functionName) => client.readContract({ address, abi: nestAbi, functionName });
   const names = ["nests", "owner", "home", "share", "reader", "zec", "egg", "warm", "arrived", "leastPrice", "hatches"];
   const [balance, ...values] = await Promise.all([
-    client.readContract({ address: USDT, abi: tokenAbi, functionName: "balanceOf", args: [address] }), ...names.map(read),
+    client.readContract({ address: usdt, abi: tokenAbi, functionName: "balanceOf", args: [address] }), ...names.map(read),
   ]);
   const nest = Object.fromEntries(names.map((name, i) => [name, values[i]]));
   return { ...nest, address, waiting: balance - nest.egg, warm: Number(nest.warm), leastPrice: Number(nest.leastPrice) };

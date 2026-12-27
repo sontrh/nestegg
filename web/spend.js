@@ -6,6 +6,7 @@ import { same, trouble } from "../js/zec.js";
 import { known } from "./nest.js";
 import { about, balance, pay, shieldedAddress } from "./noir.js";
 import { qr } from "./qr.js";
+import { testnet } from "./network.js";
 import { button, busy, copy, date, el, field, link, percent, short, show } from "./ui.js";
 import { client, network } from "./wallet.js";
 
@@ -42,7 +43,7 @@ export function spendPage(root) {
     back.value = await shieldedAddress();
     said.textContent = "You have " + (await balance()).toFixed(4) + " ZEC there.";
   }, "button.quiet");
-  show(root, el(".stack", el("section.panel.form", toField, amountField, backField, el(".row", noir), said, about(), el(".row", go)), out,
+  show(root, el(".stack", testnet && el("p.trouble", "There is no play money for this half: the ZEC and the dollars are real, and the dollars arrive on BNB Chain."), el("section.panel.form", toField, amountField, backField, el(".row", noir), said, about(), el(".row", go)), out,
     el("section.panel", el("h2", "Who can see what"), el("p", "The one you pay gets USDT from the swap service. Anybody can follow it back to the edge of Zcash's shielded pool: so much ZEC came out, at this time, with this address for a refund. There the trail ends, if nobody has seen that address before. So this page wants a new one for every payment, and none that a nest pays to."),
       el("p", "What could still give you away is the amount. If 0.0612 ZEC went into the pool yesterday and 0.0612 ZEC comes out today, that is a good guess. So let some time pass, and pay another amount than your nest put in."),
       el("p", "1Click also sees the internet address you ask from."))));

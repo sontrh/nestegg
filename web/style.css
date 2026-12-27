@@ -31,6 +31,7 @@ nav a { color: var(--ink); text-decoration: none; padding: 3px 0; border-bottom:
 nav a:hover, nav a[aria-current] { border-bottom-color: var(--gold); }
 main { padding: 26px 0 20px; }
 main section { margin: 0 0 46px; }
+#where { width: min(1080px, 100% - 40px); max-width: none; margin: -6px auto 18px; padding: 7px 16px; background: var(--pale); border-radius: 10px; font-size: .92em; }
 footer { padding: 14px 0 44px; color: var(--soft); font-size: .92em; }
 .lead { font-size: 1.24em; line-height: 1.42; color: #57463a; max-width: 50ch; }
 .small, small { font-size: .88em; color: var(--soft); }

@@ -2,19 +2,18 @@
 import fs from "node:fs";
 import { createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { bsc } from "viem/chains";
-import { connect, networks } from "../js/nest.js";
+import { chains, connect, networks } from "../js/nest.js";
 
 export const pause = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 export const log = (...words) => console.log(new Date().toISOString().slice(0, 19), ...words);
 
-/** @param options  { rpc, network }: another node, or another file in the shape of js/networks.json */
-export function start({ rpc, network: file } = {}) {
-  const chainId = 56, network = (file ? JSON.parse(fs.readFileSync(file, "utf8")) : networks)[chainId];
+/** @param options  { testnet, rpc, network }: BNB Testnet, another node, or another file in the shape of js/networks.json */
+export function start({ testnet, rpc, network: file } = {}) {
+  const chainId = testnet ? 97 : 56, network = (file ? JSON.parse(fs.readFileSync(file, "utf8")) : networks)[chainId];
   const client = connect(chainId, rpc), transport = http(rpc ?? network.rpc[0], { timeout: 60_000 });
   if (!process.env.KEY_FILE) throw new Error("KEY_FILE: a file with the private key of a wallet that holds a little BNB, and nothing else");
   const account = privateKeyToAccount(fs.readFileSync(process.env.KEY_FILE, "utf8").trim());
-  const wallet = createWalletClient({ account, chain: bsc, transport });
+  const wallet = createWalletClient({ account, chain: chains[chainId], transport });
 
   const done = async (hash) => {
     const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });

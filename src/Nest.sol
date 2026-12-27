@@ -30,7 +30,6 @@ contract Nest {
         uint256 amountOut; // ZEC, 8 decimals
     }
 
-    IERC20 public constant USDT = IERC20(0x55d398326f99059fF775485246999027B3197955);
     /// @notice Smaller eggs wait. The fee of the Zcash network would eat too much of them.
     uint256 public constant SMALLEST = 5 ether;
     /// @notice What strangers can hatch in a day. If the key of the swap service is stolen one day, a thief gets no more.
@@ -39,6 +38,8 @@ contract Nest {
 
     /// @notice The contract that all nests come from.
     INests public immutable nests = INests(msg.sender);
+    /// @notice USDT. On the test network it is play money.
+    IERC20 public immutable usdt;
 
     /// @notice Whose nest this is. Nobody else can take the egg out or change anything below.
     address public owner;
@@ -77,6 +78,10 @@ contract Nest {
         _;
     }
 
+    constructor(IERC20 usdt_) {
+        usdt = usdt_;
+    }
+
     /// @notice The first thing that happens to a nest, in the transaction that makes it.
     function settle(address owner_, uint16 share_, string calldata zec_, IReader reader_) external {
         if (msg.sender != address(nests) || owner != address(0)) revert NotYours();
@@ -90,13 +95,13 @@ contract Nest {
 
     /// @notice Split what has arrived.
     function split() public {
-        uint256 amount = USDT.balanceOf(address(this)) - egg;
+        uint256 amount = usdt.balanceOf(address(this)) - egg;
         if (amount == 0) return;
         uint256 saved = amount * share / ALL;
         arrived += amount;
         _keep(egg + saved);
         emit Split(amount, saved);
-        USDT.safeTransfer(home, amount - saved);
+        usdt.safeTransfer(home, amount - saved);
     }
 
     /// @notice Swap the egg into ZEC.
@@ -115,12 +120,12 @@ contract Nest {
         _keep(egg - terms.amountIn);
         emit Hatched(terms.deposit, terms.amountIn, terms.amountOut);
         nests.claim(terms.deposit);
-        USDT.safeTransfer(terms.deposit, terms.amountIn);
+        usdt.safeTransfer(terms.deposit, terms.amountIn);
     }
 
     /// @notice Send home whatever else has ended up here: another token, or BNB (zero).
     function forward(address token) external {
-        if (token == address(USDT)) split();
+        if (token == address(usdt)) split();
         else if (token == address(0)) Address.sendValue(payable(home), address(this).balance);
         else IERC20(token).safeTransfer(home, IERC20(token).balanceOf(address(this)));
     }
@@ -136,7 +141,7 @@ contract Nest {
     function take(uint256 amount) external onlyOwner {
         _keep(egg - amount);
         emit Taken(amount);
-        USDT.safeTransfer(home, amount);
+        usdt.safeTransfer(home, amount);
     }
 
     // ── views ──

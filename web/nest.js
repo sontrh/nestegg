@@ -1,8 +1,9 @@
 // One nest: what arrived, the egg, and what became of the earlier ones. And what its owner can do.
 import { getAddress, isAddress, parseEther } from "viem";
-import { due, LARGEST, nestAbi, offerFor, readNest, SMALLEST } from "../js/nest.js";
+import { due, LARGEST, nestAbi, offerFor, readNest, SMALLEST, tokenAbi } from "../js/nest.js";
 import { announce, status } from "../js/oneclick.js";
 import { trouble } from "../js/zec.js";
+import { testnet } from "./network.js";
 import { button, busy, clock, copy, date, el, field, link, percent, short, show, usdt, zec } from "./ui.js";
 import { client, connectWallet, network, send } from "./wallet.js";
 
@@ -28,7 +29,7 @@ export async function nestPage(root, address) {
 
 async function draw(page, address, again) {
   if (!network.nests || !await client.getCode({ address })) {
-    return show(page, el("section.panel", el("p", network.nests ? "There is no nest at this address yet." : "Nestegg is not on BNB Chain yet. The practice shows how it works.")));
+    return show(page, el("section.panel", el("p", network.nests ? "There is no nest at this address yet." : `Nestegg is not on ${network.name} yet. The practice shows how it works.`)));
   }
   const nest = await readNest(client, address);
   if (getAddress(nest.nests) !== getAddress(network.nests)) return show(page, el("section.panel", el("p.trouble", "This is a contract, but not one of our nests.")));
@@ -37,7 +38,7 @@ async function draw(page, address, again) {
   const bring = async (amount) => {
     const { answer, offer, price } = await offerFor(client, nest, amount);
     const receipt = await send(address, nestAbi, "hatch", [offer]).catch((error) => { throw Object.assign(error, { price }); });
-    await announce(answer.quote.depositAddress, receipt.transactionHash).catch(() => {});
+    if (!testnet) await announce(answer.quote.depositAddress, receipt.transactionHash).catch(() => {});
   };
 
   const egg = nest.egg === 0n ? "There is no egg." : nest.egg < SMALLEST ? `The egg holds ${usdt(nest.egg)}. It can hatch from 5 USDT on.`
@@ -46,6 +47,7 @@ async function draw(page, address, again) {
     el("section.panel", el("h2", el("code", short(address))), el(".row", copy(address)),
       el("dl.facts", fact("Arrived, all in all", usdt(nest.arrived + nest.waiting)), fact("Puts aside", percent(nest.share)), fact("The rest goes to", scan(nest.home)), fact("The savings go to", el("span", { title: nest.zec }, short(nest.zec)))),
       nest.waiting > 0n && el(".row", el("p", { style: { margin: 0 } }, `${usdt(nest.waiting)} arrived and waits to be split.`), act("Split it", () => send(address, nestAbi, "split"), "button.main")),
+      testnet && el(".row", el("p", { style: { margin: 0 } }, "Nobody pays you here, so play your own client."), act("Pay in 100 play dollars", () => send(network.usdt, tokenAbi, "mint", [address, parseEther("100")]))),
       el("p", egg), ready > 0n && el(".row", act("Hatch it", () => bring(ready), "button.main"), el("small", `Anybody can. It costs whoever does it about a cent. The offer has to reach ${percent(nest.leastPrice)} of the market price, and a little less every ten minutes.`))),
     el("section.panel", el("h2", "Hatched so far"), nest.hatches.length ? el("ul.eggs", [...nest.hatches].reverse().map(hatched)) : el("p", "Nothing yet.")),
     owners(nest, address, act, bring)));
@@ -57,25 +59,33 @@ const scan = (address) => link(`${network.explorer}/address/${address}`, short(a
 const STATES = { PENDING_DEPOSIT: "waiting for the USDT", KNOWN_DEPOSIT_TX: "saw the USDT", PROCESSING: "swapping", SUCCESS: "arrived", REFUNDED: "failed: the USDT went back to you", INCOMPLETE_DEPOSIT: "not enough USDT", FAILED: "failed" };
 function hatched({ deposit, time, amountIn, amountOut }) {
   // Only when somebody wants to know: 1Click sees the internet address of whoever asks.
-  const state = el("small", button("Ask 1Click", async () => {
+  const state = el("small", testnet ? "The story ends here: 1Click was not paid." : button("Ask 1Click", async () => {
     const { status: now, swapDetails } = await status(deposit), [there] = swapDetails?.destinationChainTxHashes ?? [];
     show(state, STATES[now] ?? now, there?.hash && [". ", link(there.explorerUrl || `https://zecblock.com/tx/${there.hash}`, "On Zcash")]);
   }, "button.quiet"));
-  return el("li", el("img", { src: "art/bird.webp", alt: "" }), el("p", el("b", `${usdt(amountIn)} became ${zec(amountOut)}`), el("br"), el("small", date(Number(time)), ", by way of ", scan(deposit))), state);
+  return el("li", el("img", { src: "art/bird.webp", alt: "" }), el("p", el("b", `${usdt(amountIn)} ${testnet ? "would be" : "became"} ${zec(amountOut)}`), el("br"), el("small", date(Number(time)), ", by way of ", scan(deposit))), state);
 }
 
 function owners(nest, address, act, bring) {
   const out = el("div");
   const open = button("I am the owner", async () => {
     if (getAddress(await connectWallet()) !== nest.owner) throw new Error(`This is not the owner's wallet. That one is ${short(nest.owner)}.`);
-    const [some, someField] = field("How much of the egg, in USDT", { inputMode: "decimal", value: Number(nest.egg / 10n ** 16n) / 100 }), amount = () => parseEther(some.value);
+    const [some, someField] = field("How much of the egg, in USDT", { inputMode: "decimal", value: Number(nest.egg / 10n ** 16n) / 100 });
+    const amount = () => {
+      const units = parseEther(some.value.trim());
+      if (units <= 0n || units > nest.egg) throw new Error(`The egg holds ${usdt(nest.egg)}.`);
+      return units;
+    };
     const [home, homeField] = field("The rest goes to", { value: nest.home }), [share, shareField] = field("Put aside, in percent", { inputMode: "decimal", value: nest.share / 100 }), [zecAddress, zecField] = field("The savings go to", { rows: 3, value: nest.zec });
     show(out, el("form", { onsubmit: (event) => event.preventDefault() }, el("h3", "The egg"), someField, el(".row", act("Hatch it now", () => bring(amount()), "button.main"), act("Take it out", () => send(address, nestAbi, "take", [amount()]))),
       el("h3", "The settings"), homeField, shareField, zecField, el("p.small", "The address of your nest stays the same."),
       el(".row", act("Change them", async () => {
         const wrong = trouble(zecAddress.value.trim());
         if (wrong) throw new Error(wrong);
-        await send(address, nestAbi, "change", [getAddress(home.value.trim()), Math.round(Number(share.value) * 100), zecAddress.value.trim(), nest.reader]);
+        if (!isAddress(home.value.trim())) throw new Error("The rest has to go to an address on BNB Chain.");
+        const part = Math.round(Number(share.value.trim() || NaN) * 100);
+        if (!(part >= 0 && part <= 10_000)) throw new Error("Put aside between 0 and 100 percent.");
+        await send(address, nestAbi, "change", [getAddress(home.value.trim()), part, zecAddress.value.trim(), nest.reader]);
       }))));
   });
   show(out, open);

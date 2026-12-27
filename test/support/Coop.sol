@@ -37,7 +37,7 @@ abstract contract Coop is Test {
         vm.warp(1_800_000_000);
         vm.etch(address(USDT), address(new PlayMoney()).code);
         reader = _reader();
-        nests = new Nests(reader);
+        nests = new Nests(reader, USDT);
         nest = nests.split(owner, 1000, _zec());
     }
 

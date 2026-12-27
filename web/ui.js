@@ -29,7 +29,7 @@ export const zec = (amount) => `${(Number(amount) / 1e8).toFixed(Number(amount) 
 export const usdt = (amount) => `${money(amount).replace(/\.00$/, "")} USDT`;
 export const percent = (parts) => `${(Number(parts) / 100).toFixed(2).replace(/\.?0+$/, "")}%`;
 export function clock(seconds) {
-  const d = Math.floor(seconds / 86400), h = Math.floor((seconds % 86400) / 3600), m = Math.ceil((seconds % 3600) / 60);
+  const minutes = Math.ceil(seconds / 60), d = Math.floor(minutes / 1440), h = Math.floor((minutes % 1440) / 60), m = minutes % 60;
   return (d ? [`${d} d`, h && `${h} h`] : h ? [`${h} h`, m && `${m} min`] : [`${m} min`]).filter(Boolean).join(" ");
 }
 export const date = (seconds) => new Date(seconds * 1000).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });

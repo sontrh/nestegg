@@ -2,7 +2,7 @@
 // Looks after all nests: splits what arrives, and hatches eggs when they are due. Anybody can run one. It needs a little
 // BNB for gas and holds nobody's money. The nests check everything it brings.
 //
-//   KEY_FILE=~/keeper.key node bot/keep.mjs [--every 30] [--once] [--rpc URL] [--network FILE] [--silent]
+//   KEY_FILE=~/keeper.key node bot/keep.mjs [--testnet] [--every 30] [--once] [--rpc URL] [--network FILE] [--silent]
 //
 // --silent does not tell 1Click about a payment. It finds out by itself, a little later.
 import { parseArgs } from "node:util";
@@ -13,7 +13,7 @@ import { log, pause, start } from "./kit.mjs";
 
 const ONE = 10n ** 18n; // smaller payments wait for more
 const { values: options } = parseArgs({
-  options: { every: { type: "string", default: "30" }, once: { type: "boolean" }, rpc: { type: "string" }, network: { type: "string" }, silent: { type: "boolean" } },
+  options: { testnet: { type: "boolean" }, every: { type: "string", default: "30" }, once: { type: "boolean" }, rpc: { type: "string" }, network: { type: "string" }, silent: { type: "boolean" } },
 });
 const { network, client, call, address: us } = start(options);
 const later = new Map(); // nests whose egg did not find a good enough price: when to ask again
@@ -36,7 +36,7 @@ async function look(address, now) {
   const { transactionHash, gasUsed } = await call(address, nestAbi, "hatch", [offer]);
   const { depositAddress, amountOut } = answer.quote;
   log(address, "hatched", usdt(amount), `into ${formatUnits(BigInt(amountOut), 8)} ZEC by way of ${depositAddress}`, transactionHash, `${gasUsed} gas`);
-  if (!options.silent) await announce(depositAddress, transactionHash).catch(() => {}); // only makes it faster
+  if (!options.silent && !options.testnet) await announce(depositAddress, transactionHash).catch(() => {}); // only makes it faster
 }
 
 log("looking after nests from", us);

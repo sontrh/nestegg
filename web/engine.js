@@ -16,9 +16,9 @@ export class Garden {
     garden.evm = await createEVM({ common: new Common({ chain: { ...Mainnet, chainId: 56 }, hardfork: Hardfork.Prague }) });
     garden.time = time;
     await garden.evm.stateManager.putCode(createAddressFromString(USDT), hexToBytes(code.playMoney));
-    const deploy = async (data, type, value) => (await garden.run({ data: data + encodeAbiParameters([{ type }], [value]).slice(2) })).created;
-    garden.reader = await deploy(code.reader, "bytes32", KEY);
-    garden.nests = await deploy(code.nests, "address", garden.reader);
+    const deploy = async (data, types, values) => (await garden.run({ data: data + encodeAbiParameters(types.map((type) => ({ type })), values).slice(2) })).created;
+    garden.reader = await deploy(code.reader, ["bytes32"], [KEY]);
+    garden.nests = await deploy(code.nests, ["address", "address"], [garden.reader, USDT]);
     return garden;
   }
 
