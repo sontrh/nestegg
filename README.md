@@ -18,6 +18,8 @@ Nestegg gives you an address for your pay. Whoever pays you sends USDT there, an
 
 **[Practice in your browser](https://sontrh.github.io/nestegg/#/practice)**: the real contracts, with live offers. No wallet and no money needed. It takes two minutes, and there is a fox.
 
+**[Watch the film](https://youtu.be/zzXypijYbqM)** (1:52).
+
 An entry for the [BNB Privacy Hackathon](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon), Shielded Labs × NoirWallet track.
 
 ## Contents
@@ -222,6 +224,16 @@ Nestegg was made for this hackathon, in December 2026.
 | `Nests` | not deployed yet | [`0x16e4…a4ef`](https://testnet.bscscan.com/address/0x16e4523075a458cb8bb5460604d1e5827638a4ef) |
 | `OneClick` | not deployed yet | [`0x49e2…96a5`](https://testnet.bscscan.com/address/0x49e2771d2d0ca3817fe3135b4cbfdc17a13896a5) |
 | USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0x5a001c120277be0bd742f5eacacee3d85b18339d) |
+
+On BNB Testnet, on 27 December 2026, our helper found these nests by itself and looked after them:
+
+| | |
+|---|---|
+| A pay of 100 play dollars was split | [`0x3349…bdfa`](https://testnet.bscscan.com/tx/0x3349d4ce5f18a1f54899e99f3dad4b24459c897217dc8afc00cbdd54eabfdbfa) |
+| Two pays in a row, 200 in all, were split at once | [`0xd866…6a31`](https://testnet.bscscan.com/tx/0xd86617ab38203ffdf3449090d98b67f814b9d871ccef0d3c67cd49b7f45b6a31) |
+| An egg of 33 hatched. An offer at 99.42% was too low for the nest, and ten minutes later the helper brought one that was good enough, for 0.04018729 ZEC | [`0xac4b…8044`](https://testnet.bscscan.com/tx/0xac4bac8316c6d1dd411eb4e4832e9497bb7b36534ddb5f1ee3f82bcfeeb78044) |
+
+The offers were 1Click's own, with its real signature. It does not know the test network, so nothing was swapped.
 
 ## Layout
 
