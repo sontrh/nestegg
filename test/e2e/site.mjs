@@ -34,7 +34,9 @@ await page.addInitScript(() => {
 
 // The site is updated while somebody has it open, and the part that they go to next has another name by then.
 await page.goto(url);
-await page.route("**/code/**", (route) => route.abort(), { times: 1 });
+// The rule stays in place afterwards: taking it away while the page loads again can leave that hanging.
+let missing = 0;
+await page.route("**/code/**", (route) => (missing++ ? route.continue() : route.fulfill({ status: 404 })));
 await page.getByRole("navigation").getByRole("link", { name: "Make a nest" }).click();
 await page.getByLabel("Your shielded Zcash address").waitFor();
 errors.length = 0;
