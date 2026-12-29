@@ -21,11 +21,12 @@ const balance = async (address) => formatEther(await client.readContract({ addre
 const { other } = JSON.parse(fs.readFileSync(new URL("../fixtures/quotes.json", import.meta.url)));
 const owner = await person("owner", { bnb: "0.05" }), payer = await person("payer", { usdt: "1000" }), stranger = await person("stranger", { bnb: "0.05" }), asked = [];
 const wallet = await giveWallet(page, [owner, stranger], { chainId: 56, client }), change = async (using) => { wallet.using = using; await page.locator("#wallet").click(); await wallet.pick(); };
-let shielded = ZEC;
+let shielded = ZEC, no;
 await page.exposeFunction("askNoir", async (method, params = []) => {
   asked.push([method, params]);
   if (method === "zcash_requestAccounts") return { transparent: "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs", shielded };
   if (method === "zcash_getBalance") return { transparent: "0", shielded: "1.25", spendable: "1.25" };
+  if (method === "zcash_sendTransaction" && no) throw new Error(no);
   if (method === "zcash_sendTransaction") return "ab".repeat(32);
 });
 await page.addInitScript(() => {
@@ -100,9 +101,18 @@ log("the owner took 5 USDT out, hatched 15, and changed the share");
 // And back: a payment out of the savings.
 await page.goto(`${url}#/spend`);
 await page.getByLabel("Whom to pay").fill(stranger.address);
-await page.getByLabel("How much they get").fill("20");
+const [gets, sends] = [page.getByLabel("How much they get"), page.getByLabel("What you send")], filled = (name) => page.waitForFunction((name) => document.querySelector(`input[name=${name}]`).value, name);
+await sends.fill("0,1"); // each amount gives the other one
+await filled("amount");
+const forATenth = Number(await gets.inputValue());
+await gets.fill("20");
+await filled("zec");
+const about = Number(await sends.inputValue());
+assert.ok(Math.abs(forATenth / 0.1 / (20 / about) - 1) < 0.01, `${forATenth} USDT for 0.1 ZEC, and 20 USDT for ${about}`);
+await see("So the swap costs");
 await press("Use NoirWallet");
-await see("You have 1.2500 ZEC there.");
+await see(/You have 1\.25 ZEC there, worth [\d.]+ USDT\./);
+await see("You keep");
 await press("Ask for an offer");
 await see("A nest pays to this address"); // the page does not let its visitor give themselves away
 shielded = other; // a new address, made in the wallet
@@ -110,15 +120,39 @@ await press("Use NoirWallet");
 await page.waitForFunction((address) => document.querySelector("textarea[name=back]").value === address, other);
 await press("Ask for an offer");
 await see(/0\.0\d+ ZEC for 20 USDT/);
-await see("Waiting for your ZEC.");
 await shot("spend");
-await page.getByRole("button", { name: /^Pay 0\.0\d+ ZEC$/ }).click();
-await see("Sent:");
-const [, [{ to, amount, fundingSource }]] = asked.find(([method]) => method === "zcash_sendTransaction");
+// Nobody pays 1Click here, so what it says about the payment comes from this test.
+let now = { status: "PENDING_DEPOSIT" };
+const told = [];
+await page.route("**/v0/status?*", (route) => route.fulfill({ json: now }));
+await page.route("**/v0/deposit/submit", (route) => { told.push(route.request().postDataJSON()); return route.fulfill({ json: {} }); });
+no = "User rejected the request";
+const payIt = page.getByRole("button", { name: /^Pay 0\.0\d+ ZEC$/ });
+await payIt.click();
+await see(no);
+no = undefined;
+await payIt.click(); // the offer is still there
+await see("Your ZEC is on its way.");
+assert.equal(await page.getByRole("button", { name: "Ask for an offer" }).isVisible(), false, "nobody pays twice");
+await shot("on-its-way");
+now = { status: "PROCESSING" };
+await page.reload(); // the page finds the payment again
+await see("Your ZEC is there.");
+await shot("swapping");
+now = { status: "SUCCESS", swapDetails: { destinationChainTxHashes: [{ hash: `0x${"cd".repeat(32)}`, explorerUrl: "" }] } };
+await see(/^Paid\. .* has 20 USDT/);
+assert.match(await page.getByRole("link", { name: "on BNB Chain" }).getAttribute("href"), /bscscan\.com\/tx\/0xcdcd/);
+await shot("paid");
+const [, [{ to, amount, fundingSource }]] = asked.findLast(([method]) => method === "zcash_sendTransaction");
+assert.deepEqual(told, [{ depositAddress: to, txHash: "ab".repeat(32) }]);
 assert.match(to, /^t1/);
 assert.ok(Number(amount) > 0.015 && Number(amount) < 0.06, amount);
 assert.equal(fundingSource, "shielded");
 log(`NoirWallet was asked to send ${amount} ZEC to ${to}`);
+await press("Pay somebody else");
+await page.getByLabel("Whom to pay").fill(stranger.address);
+await gets.fill("20");
+await press("Use NoirWallet");
 await press("Ask for an offer");
 await see("You gave this address with an earlier payment");
 

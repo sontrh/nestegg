@@ -26,14 +26,18 @@ export function money(amount, decimals = 18, digits = 2) {
   return `${(rounded / base).toLocaleString("en")}.${String(rounded % base).padStart(digits, "0")}`;
 }
 export const zec = (amount) => `${(Number(amount) / 1e8).toFixed(Number(amount) < 1e6 ? 6 : 4)} ZEC`;
+/** ZEC as a wallet tells it, with as many digits as somebody wants to read. */
+export const coins = (some) => String(Number(some.toFixed(some < 0.1 ? 5 : 4)));
 export const usdt = (amount) => `${money(amount).replace(/\.00$/, "")} USDT`;
 export const percent = (parts) => `${(Number(parts) / 100).toFixed(2).replace(/\.?0+$/, "")}%`;
 export function clock(seconds) {
   const minutes = Math.ceil(seconds / 60), d = Math.floor(minutes / 1440), h = Math.floor((minutes % 1440) / 60), m = minutes % 60;
   return (d ? [`${d} d`, h && `${h} h`] : h ? [`${h} h`, m && `${m} min`] : [`${m} min`]).filter(Boolean).join(" ");
 }
+export const lasted = (ms) => { const seconds = Math.round(ms / 1000), minutes = Math.floor(seconds / 60); return `${minutes ? `${minutes} min ` : ""}${seconds % 60} s`; };
 export const date = (seconds) => new Date(seconds * 1000).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
 export const link = (href, text) => el("a", { href, target: "_blank", rel: "noreferrer" }, text);
+export const facts = (...pairs) => el("dl.facts", pairs.map((pair) => pair && el("div", el("dt", pair[0]), el("dd", pair[1]))));
 export const field = (label, props, hint) => {
   const input = el(props.rows ? "textarea" : props.placeholder?.startsWith("0x") ? "input.code" : "input", { autocomplete: "off", spellcheck: false, ...props });
   return [input, el("label", el("span", label), input, hint && el("small", hint))];

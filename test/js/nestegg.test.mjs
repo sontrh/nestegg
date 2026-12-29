@@ -3,6 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 import { isAddressEqual, parseEther } from "viem";
 import { due, nestAddress, nextStep } from "../../js/nest.js";
+import { inWords } from "../../js/oneclick.js";
 import { open, receivers, same, trouble } from "../../js/zec.js";
 import { Garden } from "../../web/engine.js";
 import { write } from "../support/address.mjs";
@@ -27,6 +28,13 @@ test("Zcash addresses, from the test vectors of its specification", () => {
   assert.match(trouble("zs1z7rejlpsa98s2rrrfkwmaxu53e4ue0ulcrw0h4x5g8jl04tak0d3mm47vdtahatqrlkngh9slya"), /older kind/);
   assert.match(trouble("utest1abc"), /test network/);
   assert.match(trouble(""), /not a complete/);
+});
+
+test("what a payment out of the savings costs", () => {
+  // 1Click says what both sides are worth in dollars. A USDT is not quite one of those.
+  const { zec, usdt, worth, cost, price } = inWords({ amountIn: "622042", amountOut: "5000000000000000000", amountInUsd: "5.0868106592", amountOutUsd: "4.99565" });
+  assert.deepEqual([zec, usdt, worth.toFixed(4), cost.toFixed(4), price.toFixed(2)], [0.00622042, 5, "5.0912", "0.0912", "818.47"]);
+  assert.equal(inWords({ amountIn: "1", amountOut: "12340000000000000000", amountInUsd: "1", amountOutUsd: "1" }).usdt, 12.34);
 });
 
 test("one address, written in two ways", () => {

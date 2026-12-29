@@ -4,7 +4,7 @@ import { due, LARGEST, nestAbi, offerFor, readNest, SMALLEST, tokenAbi } from ".
 import { announce, status } from "../js/oneclick.js";
 import { trouble } from "../js/zec.js";
 import { testnet } from "./network.js";
-import { button, busy, clock, copy, date, el, field, link, percent, short, show, usdt, zec } from "./ui.js";
+import { button, busy, clock, copy, date, el, facts, field, link, percent, short, show, usdt, zec } from "./ui.js";
 import { client, connectWallet, network, send } from "./wallet.js";
 
 const KEY = "nestegg:nests";
@@ -52,7 +52,7 @@ async function draw(page, address, again) {
     : ready ? `The egg holds ${usdt(nest.egg)}, and can hatch now.${nest.egg > LARGEST ? " Strangers can hatch 1,000 USDT a day." : ""}` : `The egg holds ${usdt(nest.egg)}. Strangers can hatch it in ${clock(nest.warm - now)}.`;
   show(page, el(".stack",
     el("section.panel", el("h2", el("code", short(address))), el(".row", copy(address)),
-      el("dl.facts", fact("Arrived, all in all", usdt(nest.arrived + nest.waiting)), fact("Puts aside", percent(nest.share)), fact("The rest goes to", scan(nest.home)), fact("The savings go to", el("span", { title: nest.zec }, short(nest.zec)))),
+      facts(["Arrived, all in all", usdt(nest.arrived + nest.waiting)], ["Puts aside", percent(nest.share)], ["The rest goes to", scan(nest.home)], ["The savings go to", el("span", { title: nest.zec }, short(nest.zec))]),
       nest.waiting > 0n && el(".row", el("p", { style: { margin: 0 } }, `${usdt(nest.waiting)} arrived and waits to be split.`), act("Split it", () => send(address, nestAbi, "split"), "button.main")),
       testnet && el(".row", el("p", { style: { margin: 0 } }, "Nobody pays you here, so play your own client."), act("Pay in 100 play dollars", () => send(network.usdt, tokenAbi, "mint", [address, parseEther("100")]))),
       el("p", egg), ready > 0n && el(".row", act("Hatch it", () => bring(ready), "button.main"), el("small", `Anybody can. It costs whoever does it about a cent. The offer has to reach ${percent(nest.leastPrice)} of the market price, and a little less every ten minutes.`))),
@@ -60,7 +60,6 @@ async function draw(page, address, again) {
     owners(nest, address, act, bring, again)));
 }
 
-const fact = (name, what) => el("div", el("dt", name), el("dd", what));
 const scan = (address) => link(`${network.explorer}/address/${address}`, short(address));
 
 const STATES = { PENDING_DEPOSIT: "waiting for the USDT", KNOWN_DEPOSIT_TX: "saw the USDT", PROCESSING: "swapping", SUCCESS: "arrived", REFUNDED: "failed: the USDT went back to you", INCOMPLETE_DEPOSIT: "not enough USDT", FAILED: "failed" };

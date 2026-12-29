@@ -38,9 +38,18 @@ export const ask = ({ amount, zec, home, hours = 2, ...more }) => quote({
 });
 
 /** The way back: ZEC into exactly this much USDT for `to`, refunds to the Zcash address `back`. */
-export const askBack = ({ amount, to, back, hours = 3 }) => quote({
-  ...SAME, swapType: "EXACT_OUTPUT", originAsset: NATIVE_ZEC, destinationAsset: USDT_ON_BNB, amount: String(amount), recipient: to, refundTo: back, deadline: until(hours),
+export const askBack = ({ amount, to, back, hours = 3, ...more }) => quote({
+  ...SAME, swapType: "EXACT_OUTPUT", originAsset: NATIVE_ZEC, destinationAsset: USDT_ON_BNB, amount: String(amount), recipient: to, refundTo: back, deadline: until(hours), ...more,
 });
+
+/** What the way back would cost right now. Nobody is going to pay this, so 1Click gets two addresses that belong to nobody. */
+export const guessBack = (amount) => askBack({ amount, to: "0x0000000000000000000000000000000000000001", back: "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs", dry: true });
+
+/** An answer about the way back, in numbers that people read: ZEC, and everything else in USDT. */
+export function inWords({ amountIn, amountOut, amountInUsd, amountOutUsd }) {
+  const zec = Number(amountIn) / 1e8, usdt = Number(BigInt(amountOut) / 10n ** 12n) / 1e6, worth = (Number(amountInUsd) / Number(amountOutUsd)) * usdt;
+  return { zec, usdt, worth, cost: worth - usdt, price: worth / zec };
+}
 
 /** An answer of 1Click's, as the bytes that Nest.hatch takes. */
 export function encode({ quote, timestamp, signature }) {

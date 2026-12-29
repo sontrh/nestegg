@@ -105,6 +105,8 @@ So **it hides your savings, not your income**. Three things to know:
 
 [The other half](https://sontrh.github.io/nestegg/#/spend) pays anybody on BNB Chain in USDT, out of shielded ZEC. The page asks 1Click for an offer the other way round, and [NoirWallet](https://zknoir.com) sends the ZEC straight from the shielded pool, through its [Zcash Wallet Adapter](https://github.com/NoirWallet/zcash-wallet-adapter). Any other Zcash wallet can scan the code.
 
+Type what they shall get, or what you want to send, and the page works out the other, with every fee in it. They get exactly that much, never less. Then you can watch the money go: out of your wallet, through Zcash, through the swap, to them. If you close the page on the way, it finds the payment again when you come back in the same tab.
+
 There is a trap in this, and the page keeps you out of it. Each payment that leaves Zcash through the bridge carries an address for refunds, and **that address is written down in public**, [on NEAR](https://github.com/Near-One/btc-bridge/blob/66d239120981ba58ae92f73dc6860e0369b4ad28/contracts/satoshi-bridge/src/deposit_msg.rs). A wallet gives a site the same address each time. If that is the one your nest pays to, everybody can tell whose payment it is, and what they earn. So the page:
 
 - refuses a refund address that any nest pays to, even if it is written in another way: a unified address is a bundle, and the page compares what is inside;
@@ -184,7 +186,7 @@ token.safeTransfer(terms.deposit, amount);
 
 **Check an ed25519 signature.** [`Ed25519.sol`](src/lib/Ed25519.sol) stands alone: RFC 8032, strict, 250,000 gas, MIT. NEAR, Solana and Stellar sign this way.
 
-**Take shielded ZEC with NoirWallet.** [`web/noir.js`](web/noir.js) is all it takes: 25 lines.
+**Take shielded ZEC with NoirWallet.** [`web/noir.js`](web/noir.js) is all it takes: 26 lines.
 
 ## Tests
 
@@ -195,7 +197,7 @@ npm run e2e    # everything together
 ```
 
 - **The contracts**, 44 tests. Real offers of 1Click's, recorded once and never used, each field changed in turn. [Wycheproof](https://github.com/C2SP/wycheproof), a collection made to break signature checks, and a hundred signatures by OpenSSL. Three tests play payers, strangers and an owner at random, and check that every dollar is where it belongs, that strangers are never faster than they may be, and that an honest helper can always come through.
-- **The JavaScript**, 5 tests, with the test vectors of Zcash's own specification.
+- **The JavaScript**, 6 tests, with the test vectors of Zcash's own specification.
 - **End to end**, on a copy of BNB Chain with the real USDT contract and live offers: the helper from the first pay to the hatched egg, the practice, and the whole site from an empty form to a payment through a stand-in for NoirWallet. The other wallet in it treats the page as MetaMask does.
 - **Do the tests notice?** The contracts were broken on purpose in 79 ways, one at a time: an unchecked signature, a price that falls too fast, a home that is ignored. At first nine went unnoticed, and each of them now has a test.
 
@@ -236,6 +238,15 @@ With real money, on 29 December 2026, from the site. Payer and owner were the sa
 | 0.01169428 ZEC arrive in a shielded wallet, in block 3,726,469 of Zcash | [`52ad…ba72`](https://blockchair.com/zcash/transaction/52ad52e8c62b6410ff88e810e2d3a5c3446ed17cde9827675ac16926a32dba72) |
 
 The four transactions on BNB Chain cost 0.00006 BNB, about three cents. By 1Click's own prices the ZEC was worth 3.7% less than the 10 USDT: on so small an egg the fixed costs of a swap weigh the most.
+
+On the same day some of that ZEC was spent, with the real [NoirWallet](https://zknoir.com) on the [Spend page](https://sontrh.github.io/nestegg/#/spend), on another wallet of ours. From the offer to the USDT it took 2 minutes and 17 seconds:
+
+| | |
+|---|---|
+| 0.00619642 ZEC leave the shielded pool, in block 3,727,219 of Zcash | [`5829…5839`](https://blockchair.com/zcash/transaction/58299316c5a1687a7bb2b71bd9ca5063749f845be7ce3a2a5c9eb1d46d5b5839) |
+| Exactly 5 USDT arrive on BNB Chain | [`0x8c4d…786a`](https://bscscan.com/tx/0x8c4d20ab7f902bef04335f9825c95a78516c105e7dc8babd98f2c269b4dd786a) |
+
+That ZEC was worth 5.08 USDT. An offer has a margin of 1% in it, in case the price moves on the way. 1Click sends back what is left of the margin, but not if that is less than its fee for a refund, 0.00032 ZEC. Here it was less.
 
 On BNB Testnet, on 27 December 2026, our helper found these nests by itself and looked after them:
 

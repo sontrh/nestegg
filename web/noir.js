@@ -11,9 +11,10 @@ export async function shieldedAddress() {
   return (await noir.connect()).shielded;
 }
 
+/** What it can spend, and what has arrived but is too new for that. */
 export async function balance() {
-  const { shielded, spendable, available } = await noir.getBalance();
-  return Number(spendable ?? available ?? shielded);
+  const { shielded, spendable, available } = await noir.getBalance(), free = Number(spendable ?? available ?? shielded);
+  return { free, fresh: Math.max(0, Number(shielded) - free) };
 }
 
 /** Send ZEC out of the shielded pool. The wallet shows it to its owner first. */
