@@ -30,7 +30,7 @@ export async function setStage({ port = 8580 } = {}) {
     fs.rmSync(folder, { recursive: true, force: true });
   });
 
-  run("anvil", ["--fork-url", FORK, "--port", String(port), "--chain-id", "56", "--hardfork", "prague", "--block-time", "1", "--silent"]);
+  run("anvil", ["--fork-url", FORK, "--fork-block-number=-5", "--port", String(port), "--chain-id", "56", "--hardfork", "prague", "--block-time", "1", "--silent"]);
   const client = connect(56, rpc), chain = createTestClient({ mode: "anvil", chain: bsc, transport: http(rpc, { timeout: 60_000 }) });
   // Until the copy has made a block of its own, it asks the public node for the newest one, and that node may not have it yet.
   for (let tries = 0, first; ; tries++) {
