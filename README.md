@@ -143,7 +143,7 @@ On BNB Chain, making a nest costs up to 475,000 gas, splitting about 60,000 and 
 
 - **[Practice](https://sontrh.github.io/nestegg/#/practice)**. The page runs the contracts of `src/` in an EVM of its own, and asks 1Click for real offers while you play. A fox tries six ways to get at your egg: with offers for its own address, with a hidden fee, with numbers painted over. The money is play money, and 1Click never gets any.
 - **[On BNB Testnet](https://sontrh.github.io/nestegg/?testnet#/make)**, with a wallet and a little test BNB. The same contracts and the same site, play dollars that the page gives you, and real offers of 1Click's. 1Click itself does not know the test network, so no ZEC arrives: the story ends when the egg leaves the nest.
-- **With real money**, on BNB Chain: comes next. The contracts are not there yet, so for now the site is on the test network everywhere.
+- **[With real money](https://sontrh.github.io/nestegg/#/make)**, on BNB Chain. It has not been audited, so start small. [This is what happened](#deployment) to the first 20 USDT.
 
 To run all of it on your own machine:
 
@@ -221,9 +221,21 @@ Nestegg was made for this hackathon, in December 2026.
 
 | | BNB Chain | BNB Testnet |
 |---|---|---|
-| `Nests` | not deployed yet | [`0x16e4…a4ef`](https://testnet.bscscan.com/address/0x16e4523075a458cb8bb5460604d1e5827638a4ef) |
-| `OneClick` | not deployed yet | [`0x49e2…96a5`](https://testnet.bscscan.com/address/0x49e2771d2d0ca3817fe3135b4cbfdc17a13896a5) |
+| `Nests` | [`0xbb60…7209`](https://bscscan.com/address/0xbb601961e71dee0a1d95234a455aee32b9ac7209) | [`0x16e4…a4ef`](https://testnet.bscscan.com/address/0x16e4523075a458cb8bb5460604d1e5827638a4ef) |
+| `OneClick` | [`0x57ee…305c`](https://bscscan.com/address/0x57ee2cb78e0cb5a24344466255f406ac9516305c) | [`0x49e2…96a5`](https://testnet.bscscan.com/address/0x49e2771d2d0ca3817fe3135b4cbfdc17a13896a5) |
 | USDT | [Tether's](https://bscscan.com/address/0x55d398326f99059fF775485246999027B3197955) | [play money](https://testnet.bscscan.com/address/0x5a001c120277be0bd742f5eacacee3d85b18339d) |
+
+With real money, on 29 December 2026, from the site. Payer and owner were the same wallet of ours. From the pay to the ZEC it took less than two minutes:
+
+| | |
+|---|---|
+| A nest that puts half of every pay aside | [`0x4300…14b1`](https://bscscan.com/tx/0x4300908abdd6816419e3dfd65014034ea10af20271fa0397c2f27803cba114b1) |
+| A pay of 20 USDT arrives, an ordinary transfer | [`0x7102…bf7f`](https://bscscan.com/tx/0x710249e1b8c85a8694669db0dab52f03a52f18c9f782dcbf4cbb763681a1bf7f) |
+| It is split: 10 USDT go on to the owner's wallet, 10 stay as the egg | [`0xbe88…5051`](https://bscscan.com/tx/0xbe88534e4674bb8187d2524ff5f5dddd4b54333ebeeedb9b6ff91a6d84c55051) |
+| The egg hatches: the nest checks 1Click's offer and pays it | [`0x12a4…e8fc`](https://bscscan.com/tx/0x12a4a255fe38884cc024d8957050428e3e0489b3db42a55ba9d6e4af6a61e8fc) |
+| 0.01169428 ZEC arrive in a shielded wallet, in block 3,726,469 of Zcash | [`52ad…ba72`](https://blockchair.com/zcash/transaction/52ad52e8c62b6410ff88e810e2d3a5c3446ed17cde9827675ac16926a32dba72) |
+
+The four transactions on BNB Chain cost 0.00006 BNB, about three cents. By 1Click's own prices the ZEC was worth 3.7% less than the 10 USDT: on so small an egg the fixed costs of a swap weigh the most.
 
 On BNB Testnet, on 27 December 2026, our helper found these nests by itself and looked after them:
 

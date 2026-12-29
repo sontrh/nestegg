@@ -8,8 +8,8 @@
     ],
     "explorer": "https://bscscan.com",
     "usdt": "0x55d398326f99059fF775485246999027B3197955",
-    "nests": "",
-    "reader": ""
+    "nests": "0xbb601961e71dee0a1d95234a455aee32b9ac7209",
+    "reader": "0x57ee2cb78e0cb5a24344466255f406ac9516305c"
   },
   "97": {
     "name": "BNB Testnet",

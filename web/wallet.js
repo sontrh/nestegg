@@ -100,7 +100,8 @@ export async function send(address, abi, functionName, args = []) {
   const what = { account, address, abi, functionName, args }, { request } = await client.simulateContract(what), gas = (await client.estimateContractGas(what) * 13n) / 10n;
   await canPay(price, gas);
   const hash = await createWalletClient({ account, chain: chains[chainId], transport: custom(provider) }).writeContract({ ...request, gas, ...(testnet && { gasPrice: price }) });
-  const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
+  // Two blocks more than needed: a public node is many machines, and the next question may go to one that is behind.
+  const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 3, timeout: 120_000 });
   if (receipt.status !== "success") throw new Error("The transaction failed.");
   return receipt;
 }
