@@ -143,7 +143,7 @@ On BNB Chain, making a nest costs up to 475,000 gas, splitting about 60,000 and 
 
 - **[Practice](https://sontrh.github.io/nestegg/#/practice)**. The page runs the contracts of `src/` in an EVM of its own, and asks 1Click for real offers while you play. A fox tries six ways to get at your egg: with offers for its own address, with a hidden fee, with numbers painted over. The money is play money, and 1Click never gets any.
 - **[On BNB Testnet](https://sontrh.github.io/nestegg/?testnet#/make)**, with a wallet and a little test BNB. The same contracts and the same site, play dollars that the page gives you, and real offers of 1Click's. 1Click itself does not know the test network, so no ZEC arrives: the story ends when the egg leaves the nest.
-- **[With real money](https://sontrh.github.io/nestegg/#/make)**, on BNB Chain. It has not been audited, so start small. [This is what happened](#deployment) to the first 20 USDT.
+- **[With real money](https://sontrh.github.io/nestegg/#/make)**, on BNB Chain. It has not been audited, so start small. [This is what happened](#deployment) to the first 20 USDT. During the hackathon a helper of ours looks at the nests on BNB Chain every half minute, so pays are split and eggs hatch there by themselves.
 
 To run all of it on your own machine:
 

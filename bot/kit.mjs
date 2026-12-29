@@ -16,7 +16,8 @@ export function start({ testnet, rpc, network: file } = {}) {
   const wallet = createWalletClient({ account, chain: chains[chainId], transport });
 
   const done = async (hash) => {
-    const receipt = await client.waitForTransactionReceipt({ hash, timeout: 120_000 });
+    // Two blocks more than needed: a public node is many machines, and the next question may go to one that is behind.
+    const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 3, timeout: 120_000 });
     if (receipt.status !== "success") throw new Error(`failed: ${hash}`);
     return receipt;
   };
