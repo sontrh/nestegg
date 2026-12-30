@@ -127,7 +127,7 @@ NoirWallet works for both halves: it is a wallet for BNB Chain, too.
 
 Live offers of 26 December 2026. Most of what is missing from a small egg is a fixed fee of 0.00032 ZEC for the payout on Zcash, so there is no point in hatching often.
 
-On BNB Chain, making a nest costs up to 475,000 gas, splitting about 60,000 and hatching 620,000, of which 250,000 are the signature. At 0.05 gwei each of these is a cent or two.
+On BNB Chain, making a nest costs up to 475,000 gas, splitting 60,000 to 115,000 and hatching 620,000, of which 250,000 are the signature. At 0.05 gwei each of these is a cent or two.
 
 ## When something goes wrong
 
