@@ -16,6 +16,8 @@
 
 Nestegg gives you an address for your pay. Whoever pays you sends USDT there, and for them nothing changes. Most of it goes on to your own wallet at once. The rest, say a tenth, is swapped into native ZEC and lands in your own shielded Zcash wallet. Nobody keeps it for you, and from there on nobody can count it.
 
+**[It runs on BNB Chain, with real money](#deployment).** 20 USDT of pay came in, and less than two minutes later 0.01169428 ZEC were in a shielded wallet. The next pay was split and swapped by itself.
+
 **[Practice in your browser](https://sontrh.github.io/nestegg/#/practice)**: the real contracts, with live offers. No wallet and no money needed. It takes two minutes, and there is a fox.
 
 **[Watch the film](https://youtu.be/zzXypijYbqM)** (1:52).
