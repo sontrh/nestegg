@@ -145,7 +145,7 @@ On BNB Chain, making a nest costs up to 475,000 gas, splitting about 60,000 and 
 
 - **[Practice](https://sontrh.github.io/nestegg/#/practice)**. The page runs the contracts of `src/` in an EVM of its own, and asks 1Click for real offers while you play. A fox tries six ways to get at your egg: with offers for its own address, with a hidden fee, with numbers painted over. The money is play money, and 1Click never gets any.
 - **[On BNB Testnet](https://sontrh.github.io/nestegg/?testnet#/make)**, with a wallet and a little test BNB. The same contracts and the same site, play dollars that the page gives you, and real offers of 1Click's. 1Click itself does not know the test network, so no ZEC arrives: the story ends when the egg leaves the nest.
-- **[With real money](https://sontrh.github.io/nestegg/#/make)**, on BNB Chain. It has not been audited, so start small. [This is what happened](#deployment) to the first 20 USDT. During the hackathon a helper of ours looks at the nests on BNB Chain every half minute, so pays are split and eggs hatch there by themselves.
+- **[With real money](https://sontrh.github.io/nestegg/#/make)**, on BNB Chain. It has not been audited, so start small. [This is what happened](#deployment) to the first 30 USDT. During the hackathon a helper of ours looks at the nests on BNB Chain every half minute, so pays are split and eggs hatch there by themselves.
 
 To run all of it on your own machine:
 
@@ -247,6 +247,17 @@ On the same day some of that ZEC was spent, with the real [NoirWallet](https://z
 | Exactly 5 USDT arrive on BNB Chain | [`0x8c4d…786a`](https://bscscan.com/tx/0x8c4d20ab7f902bef04335f9825c95a78516c105e7dc8babd98f2c269b4dd786a) |
 
 That ZEC was worth 5.08 USDT. An offer has a margin of 1% in it, in case the price moves on the way. 1Click sends back what is left of the margin, but not if that is less than its fee for a refund, 0.00032 ZEC. Here it was less.
+
+The next pay we left to the helper. After sending the 10 USDT we did nothing more:
+
+| | |
+|---|---|
+| 10 USDT arrive on 29 December | [`0xd9d8…f312`](https://bscscan.com/tx/0xd9d8a55d3b1bab96abc856185345879fb9630593617bc5b0692d34e26dc2f312) |
+| 20 seconds later the helper has split them: 5 USDT go on to the owner's wallet, 5 stay as the egg | [`0x1d7b…37d2`](https://bscscan.com/tx/0x1d7b8a71aabf15aba3373a425586b7d5ee8da7c5402e1a458dced8f7707437d2) |
+| The next day, as soon as the nest lets strangers hatch again, the helper brings an offer at 99.44%. The nest wants 99.5%. Ten minutes later it asks for less, and the egg hatches | [`0xc9e2…54ce`](https://bscscan.com/tx/0xc9e2cda454882067a41d3eaba5b499e57729d1f65e1f4eb9bf9fa8099f0554ce) |
+| 80 seconds after that, 0.00536332 ZEC arrive in the shielded wallet, in block 3,729,951 of Zcash | [`4e9d…fed0`](https://blockchair.com/zcash/transaction/4e9dac9fd2592ae70b338123a38436c87893624b6234a705077432dcb228fed0) |
+
+The helper paid 0.000035 BNB for both, about two cents. Five USDT is the smallest egg that a stranger can hatch. The ZEC was worth 6.1% less than that, and most of the difference is the fixed fee of 0.00032 ZEC.
 
 On BNB Testnet, on 27 December 2026, our helper found these nests by itself and looked after them:
 
